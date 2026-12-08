@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Tables } from "@/integrations/supabase/types";
-import { moeda } from "./format";
+import { montarDescricao } from "./descricao";
 
 export type Cliente = Tables<"clientes">;
 export type Certificado = Tables<"v_certificados">;
@@ -69,8 +69,7 @@ export function situacaoCertificado(c: Certificado | null) {
   return "valido";
 }
 export function exemploDescricao(modelo: string, aliquota: number, now: Date) {
-  const values: Record<string, string> = { mes: String(now.getMonth() + 1).padStart(2, "0"), ano: String(now.getFullYear()), aluno: " · Aluno exemplo", valor_tributos: moeda(1000 * aliquota / 100).replace(/^R\$\s*/, ""), aliquota: new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 4 }).format(aliquota) };
-  return modelo.replace(/\{(mes|ano|aluno|valor_tributos|aliquota)\}/g, (_, key: string) => values[key] ?? "");
+  return montarDescricao(modelo, now.getMonth() + 1, now.getFullYear(), "NOME", 1000, aliquota);
 }
 export function dataBR(value: string | null) {
   if (!value) return "—";

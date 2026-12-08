@@ -1,4 +1,10 @@
 # Emissor NFS-e
+## Layout da planilha
+- [x] Implementar leitura local, mapeamento, perguntas e prévia com origens.
+- [x] Salvar na tabela existente e compartilhar o formato de descrição com o cadastro.
+- [x] Testar regras, leitura XLSX/XLS/CSV, escolhas na prévia e gravação sem exemplos; 83 testes aprovados e bloqueio por login verificado no computador e celular.
+- [ ] Verificar /layouts e salvamento real com usuário autenticado — a conexão externa não permite gerar sessão de teste.
+
 - [x] Estrutura, visual, formulário de acesso e páginas solicitadas.
 - [x] Conectar o banco existente sem modificações.
 - [x] Ativar login, recuperação e proteção por sessão real, sem perfil adicional.

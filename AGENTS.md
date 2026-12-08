@@ -39,3 +39,5 @@ use the editor.
 - Keep client validation and release prerequisites in browser-safe shared schemas; authenticated mutations revalidate database prerequisites and compare the current revision to prevent stale saves or bypassed production checks.
 - Read certificate metadata only through the existing views; send A1 uploads directly to the configured HTTPS emission service with the session bearer using a request-scoped FormData payload.
 - Resolve municipality names from the public IBGE directory with a bounded request and stored-code fallback; never alter the existing client schema for geographic labels.
+- Parse sample spreadsheets only in browser event handlers with dynamically imported SheetJS; persist only column names, mappings and validated rules through authenticated upserts, never sample cell values.
+- Share description marker substitution between client examples and invoice previews in a browser-safe pure module so both formats remain consistent.
