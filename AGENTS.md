@@ -31,6 +31,8 @@ use the editor.
 
 ## Application rules
 - Keep all company-only pages beneath the pathless `_authenticated` layout; this gives every page one shared access gate and preserves `/` as the dashboard.
-- Until the existing backend is connected, fail closed by redirecting to `/login`; never simulate a session or show invented fiscal data.
+- Verify sessions via Auth in the shared gate and validate bearer tokens in every protected server function; never simulate a session or show invented fiscal data.
 - Keep dashboard aggregation and Brazilian formatting in browser-safe pure modules; this makes fiscal counts testable independently of the eventual existing-schema adapter.
 - Use global semantic tokens and shared controls for the app; this keeps the supplied visual reference consistent across pages.
+- Register the browser bearer attacher in Start and a single root auth listener; this keeps private queries authorized and clears protected cache on sign-out.
+- Read dashboard data through the existing-schema authenticated server function with narrow projections and pagination; this preserves database structure and prevents capped queries from understating totals.

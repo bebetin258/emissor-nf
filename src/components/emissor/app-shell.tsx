@@ -1,8 +1,10 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LayoutDashboard, UsersRound, Sheet, Layers, FileCheck2, History, Menu, X, LogOut, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NOME_EMPRESA } from "@/config";
+import { supabase } from "@/integrations/supabase/client";
 
 const items = [
   { title: "Painel", to: "/", icon: LayoutDashboard },
@@ -15,7 +17,25 @@ const items = [
 
 export function AppShell() {
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+  const { user } = useRouteContext({ from: "/_authenticated" });
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const path = useRouterState({ select: s => s.location.pathname });
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true); setSignOutError("");
+    try {
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      const { error } = await supabase.auth.signOut();
+      if (error) { setSignOutError("Não foi possível sair. Tente novamente."); return; }
+      sessionStorage.removeItem("nfse-password-recovery");
+      await navigate({ to: "/login", replace: true });
+    } catch { setSignOutError("Não foi possível sair. Tente novamente."); }
+    finally { setSigningOut(false); }
+  }
   return <div className="app-frame">
     <header className="mobile-header">
       <Link to="/" className="brand-name">Emissor NFS-e</Link>
@@ -28,7 +48,7 @@ export function AppShell() {
           <Link to={item.to} onClick={() => setOpen(false)}><item.icon/><span>{item.title}</span></Link>
         </Button>)}
       </nav>
-      <footer className="sidebar-footer"><strong>{NOME_EMPRESA}</strong><p>—</p><Button asChild variant="sidebar" className="sign-out"><Link to="/login"><LogOut/>Sair</Link></Button></footer>
+      <footer className="sidebar-footer"><strong>{NOME_EMPRESA}</strong><p>{user.email ?? "Conta da empresa"}</p><Button variant="sidebar" className="sign-out" onClick={signOut} disabled={signingOut}><LogOut/>{signingOut ? "Saindo…" : "Sair"}</Button>{signOutError && <p role="alert">{signOutError}</p>}</footer>
     </aside>
     <main className="app-main"><Outlet/></main>
   </div>;
