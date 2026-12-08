@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep all company-only pages beneath the pathless `_authenticated` layout; this gives every page one shared access gate and preserves `/` as the dashboard.
+- Until the existing backend is connected, fail closed by redirecting to `/login`; never simulate a session or show invented fiscal data.
+- Keep dashboard aggregation and Brazilian formatting in browser-safe pure modules; this makes fiscal counts testable independently of the eventual existing-schema adapter.
+- Use global semantic tokens and shared controls for the app; this keeps the supplied visual reference consistent across pages.
