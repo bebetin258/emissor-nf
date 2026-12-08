@@ -36,3 +36,6 @@ use the editor.
 - Use global semantic tokens and shared controls for the app; this keeps the supplied visual reference consistent across pages.
 - Register the browser bearer attacher in Start and a single root auth listener; this keeps private queries authorized and clears protected cache on sign-out.
 - Read dashboard data through the existing-schema authenticated server function with narrow projections and pagination; this preserves database structure and prevents capped queries from understating totals.
+- Keep client validation and release prerequisites in browser-safe shared schemas; authenticated mutations revalidate database prerequisites and compare the current revision to prevent stale saves or bypassed production checks.
+- Read certificate metadata only through the existing views; send A1 uploads directly to the configured HTTPS emission service with the session bearer using a request-scoped FormData payload.
+- Resolve municipality names from the public IBGE directory with a bounded request and stored-code fallback; never alter the existing client schema for geographic labels.

@@ -9,3 +9,11 @@
 - [ ] Restringir as cinco permissões de tabelas ao único usuário autorizado — aguarda confirmação para alterar permissões antes proibidas.
 - [ ] Restringir acesso a planilhas e leitura de notas ao mesmo usuário autorizado — aguarda a mesma confirmação; preservar acesso do serviço de emissão.
 - [ ] Verificar as permissões corrigidas e marcar somente os sete alertas como resolvidos — depende da autorização e aplicação das correções.
+
+## Clientes — cadastro e certificado
+- [x] Implementar lista, busca e filtro com dados existentes.
+- [x] Implementar cadastro completo, validações e retorno à homologação.
+- [x] Implementar formulário de certificado A1 e checklist de liberação para produção.
+- [x] Executar testes das regras e das gravações; 49 testes passaram e o bloqueio por login foi verificado em computador e celular.
+- [ ] Verificar lista, criação, edição e liberação com usuário autenticado — a conexão externa não permite gerar sessão de teste.
+- [ ] Verificar envio e validação reais do certificado — aguarda o serviço Python e EMISSOR_API_URL; formulário desabilitado enquanto ausente.
