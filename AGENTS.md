@@ -41,3 +41,7 @@ use the editor.
 - Resolve municipality names from the public IBGE directory with a bounded request and stored-code fallback; never alter the existing client schema for geographic labels.
 - Parse sample spreadsheets only in browser event handlers with dynamically imported SheetJS; persist only column names, mappings and validated rules through authenticated upserts, never sample cell values.
 - Share description marker substitution between client examples and invoice previews in a browser-safe pure module so both formats remain consistent.
+- Validate batch rows with shared browser-safe rules and repeat validation against the current client/layout on authenticated mutations; derive the environment and production approval prerequisites server-side to prevent bypasses.
+- Persist batches as `validando` until all note chunks are saved, then expose approval; compensate failed preparation without changing schema, and never queue a partially prepared batch.
+- Subscribe to batch and note changes inside a cleaned-up effect with filtered unique channels, debounce query refreshes and poll active batches as a fallback so external emission remains observable.
+- Preserve original spreadsheets across sample-to-production batches; result downloads resolve only stored batch paths through short-lived authenticated signed URLs.

@@ -259,4 +259,27 @@ tbody tr:hover { background: var(--muted); }
   .pending-inputs { grid-template-columns: minmax(0, 1fr); }.mapping-table th, .mapping-table td { padding: 8px 5px; }.mapping-table [role="combobox"] { font-size: 12px; padding: 7px; }
   .nfse-paper { padding: 18px 14px; }.nfse-top { grid-template-columns: minmax(0, 1fr); }
 }
+.lote-page { min-width: 0; }
+.lote-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 24px; border-bottom: 1px solid var(--border); }
+.lote-steps li { display: flex; align-items: center; gap: 10px; color: var(--muted-foreground); padding: 16px 12px; border-bottom: 3px solid transparent; font-size: 13px; }
+.lote-steps li > span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--input); border-radius: 50%; flex-shrink: 0; font-size: 12px; }
+.lote-steps .step-current { color: var(--primary); border-bottom-color: var(--primary); }.lote-steps .step-current > span { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.lote-steps .step-done { color: var(--success-foreground); }.lote-steps .step-done > span { background: var(--success); border-color: var(--success); }
+.lote-back { padding-left: 0; margin-bottom: 14px; }.lote-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.lote-file-form { max-width: 920px; }.lote-file-form .notice { margin: 16px 0; }.lote-competencia { max-width: 240px; margin-top: 22px; }
+.lote-page [role="combobox"], .lote-filters [role="combobox"] { min-height: 44px; height: auto; background: var(--card); }.lote-page [role="combobox"] > span { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.lote-drop { border: 1px dashed var(--input); border-radius: var(--radius); background: var(--card); padding: 44px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 24px 0; text-align: center; }
+.lote-drop > svg { width: 36px; height: 36px; color: var(--primary); }.lote-drop strong { font-size: 14px; overflow-wrap: anywhere; max-width: 100%; }.lote-drop p { font-size: 12px; color: var(--muted-foreground); }
+.lote-working { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted-foreground); margin: 18px 0; }.lote-working svg { width: 18px; height: 18px; flex-shrink: 0; }
+.lote-page .page-heading p { overflow-wrap: anywhere; }.lote-page .notice { margin-bottom: 18px; }.lote-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lote-notas-table { border: 1px solid var(--border); border-radius: 8px; background: var(--card); }.note-message { min-width: 200px; max-width: 380px; white-space: normal; overflow-wrap: anywhere; line-height: 1.7; }
+.table-pagination { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; padding: 16px 0; font-size: 12px; color: var(--muted-foreground); }
+.lote-tabs { margin: 22px 0; }.lote-tabs [role="tablist"] { min-height: 44px; height: auto; max-width: 100%; }.lote-tabs [role="tab"] { min-height: 36px; white-space: normal; }.lote-download { margin: 10px 0; }
+.lote-production-confirm { display: flex; gap: 14px; border: 1px solid var(--danger-foreground); border-radius: 8px; background: var(--danger); color: var(--danger-foreground); padding: 22px; margin: 24px 0; }
+.lote-production-confirm > svg { width: 22px; flex-shrink: 0; }.lote-production-confirm p { font-size: 14px; font-weight: 600; line-height: 1.7; }.lote-production-confirm label { display: block; font-size: 12px; margin: 14px 0 7px; }.lote-production-confirm input { background: var(--card); max-width: 260px; color: var(--foreground); }
+.lote-progress { padding: 24px 0 30px; }.lote-progress > div:first-child { display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 16px; }.lote-progress p { color: var(--muted-foreground); font-size: 13px; margin-top: 18px; }.lote-progress-production [role="progressbar"] { background: var(--success); }.lote-progress-production [role="progressbar"] > div { background: var(--success-foreground); }
+.lote-section-title, .lote-files h2 { font-size: 16px; font-weight: 600; margin: 18px 0; }.lote-result-filter { max-width: 300px; }
+.lote-files { border-top: 1px solid var(--border); margin: 28px 0; padding-top: 4px; }.lote-files > div, .lote-result-actions { display: flex; gap: 12px; flex-wrap: wrap; }.lote-files button, .lote-result-actions > * { white-space: normal; height: auto; min-height: 44px; }
+.lote-sample-result { margin: 24px 0; }.lote-result-actions { margin: 26px 0; }.lote-page .client-actions > button { white-space: normal; min-height: 44px; height: auto; }
+@media (max-width: 600px) { .lote-steps li { flex-direction: column; gap: 7px; padding: 12px 4px; font-size: 11px; }.lote-metrics { grid-template-columns: minmax(0, 1fr); gap: 12px; }.lote-metrics .metric-card { min-height: 110px; }.lote-page .notice { flex-wrap: wrap; }.lote-page .client-actions { flex-direction: column-reverse; }.lote-production-confirm { padding: 18px 14px; }.lote-result-actions > *, .lote-files button { width: 100%; }.lote-sample-result > button { width: 100%; white-space: normal; height: auto; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; } }

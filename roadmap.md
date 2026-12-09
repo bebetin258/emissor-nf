@@ -1,4 +1,10 @@
 # Emissor NFS-e
+## Lotes — preparação e acompanhamento
+- [ ] Implementar leitura e validação por layout, duplicidades e amostra de 3 notas.
+- [ ] Preparar lotes e notas nas tabelas existentes, aprovar, excluir prévia e reprocessar rejeições com verificação no servidor.
+- [ ] Implementar lista, assistente, acompanhamento em tempo real e resultado com arquivos privados.
+- [ ] Testar regras, gravações e fluxo; emissão real depende do serviço externo e de sessão autorizada.
+
 ## Layout da planilha
 - [x] Implementar leitura local, mapeamento, perguntas e prévia com origens.
 - [x] Salvar na tabela existente e compartilhar o formato de descrição com o cadastro.

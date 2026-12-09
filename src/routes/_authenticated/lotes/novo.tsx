@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ConstructionPage } from "@/components/emissor/app-shell";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { LoteNovo } from "@/components/emissor/lote-novo";
+import { novoLoteQuery } from "@/lib/emissor/lotes.queries";
 import { pageHead } from "@/lib/emissor/head";
-export const Route = createFileRoute("/_authenticated/lotes/novo")({ head: () => pageHead("Novo lote", "Novo lote da empresa no Emissor NFS-e Nacional."), component: Page });
-function Page() { return <ConstructionPage title="Novo lote"/>; }
+export const Route = createFileRoute("/_authenticated/lotes/novo")({ head: () => pageHead("Novo lote", "Validação da planilha por layout, conferência de pendências e preparação de lotes de NFS-e."), loader: ({ context }) => context.queryClient.ensureQueryData(novoLoteQuery()), component: Page });
+function Page() { const { data } = useSuspenseQuery(novoLoteQuery()); return <LoteNovo dados={data}/>; }
