@@ -46,6 +46,8 @@
   --warning-foreground: oklch(0.473 0.137 46.2);
   --danger: oklch(0.936 0.032 17.72);
   --danger-foreground: oklch(0.444 0.177 26.9);
+  --purple: oklch(0.946 0.033 307);
+  --purple-foreground: oklch(0.438 0.177 304);
 }
 @layer base {
   * { border-color: var(--border); letter-spacing: 0; }
@@ -124,6 +126,11 @@ tbody tr:hover { background: var(--muted); }
 .status-pill { display: inline-flex; padding: 4px 9px; font-size: 10px; font-weight: 600; border-radius: 999px; }
 .status-success { color: var(--success-foreground); background: var(--success); }
 .status-info { color: var(--info-foreground); background: var(--info); }
+.status-purple { color: var(--purple-foreground); background: var(--purple); }
+.audit-changes { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted-foreground); line-height: 1.6; }
+.file-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.key-cell { display: flex; align-items: center; gap: 4px; font-family: ui-monospace, monospace; font-size: 12px; }
+.table-total td { font-weight: 600; background: var(--muted); }
 .status-warning { color: var(--warning-foreground); background: var(--warning); }
 .status-danger { color: var(--danger-foreground); background: var(--danger); }
 .empty-state { min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; text-align: center; }
