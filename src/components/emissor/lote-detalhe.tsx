@@ -42,7 +42,7 @@ export function LoteDetalhe({ dados }: { dados: DadosLote }) {
     const r = await getFile({ data: { id: lote.id, arquivo } }); const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.append(a); a.click(); a.remove();
   }
   async function pendencias() {
-    const rows: LinhaValidada[] = pending.map(n => ({ linha_planilha: n.linha_planilha ?? 0, id_externo: n.id_externo, competencia: n.competencia, tomador_documento: n.tomador_documento ?? "", tomador_nome: n.tomador_nome ?? "", valor: n.valor, mensagem: n.mensagem, status: "pendencia", dados: { cpf_cnpj_tomador: n.tomador_documento ?? "", nome_tomador: n.tomador_nome ?? "", email_tomador: "", valor: n.valor, aluno: "", competencia: n.competencia } }));
+    const rows: LinhaValidada[] = pending.map(n => ({ linha_planilha: n.linha_planilha ?? 0, id_externo: n.id_externo, competencia: n.competencia, tomador_documento: n.tomador_documento ?? "", tomador_nome: n.tomador_nome ?? "", valor: n.valor, mensagem: n.mensagem, status: "pendencia", dados: { cpf_cnpj_tomador: n.tomador_documento ?? "", nome_tomador: n.tomador_nome ?? "", email_tomador: "", valor: n.valor, aluno: "", competencia: n.competencia, endereco_tomador: "", cep_tomador: "", municipio_tomador: "", servico: "" } }));
     await baixarPendencias(rows);
   }
   const approved = podeAprovar(lote, cliente.status_emissao, certificadoValido, confirmacao) && cliente.ativo;

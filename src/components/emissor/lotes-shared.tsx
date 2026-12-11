@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { nomesStatusNota, type LinhaValidada, type Nota } from "@/lib/emissor/lotes";
+import { enderecoNota, nomesStatusNota, type LinhaValidada, type Nota } from "@/lib/emissor/lotes";
 import { documento, moeda, competencia } from "@/lib/emissor/format";
 export function LoteSelect({ label, value, options, onChange, disabled = false }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void; disabled?: boolean }) {
   return <Select value={value} onValueChange={onChange} disabled={disabled}><SelectTrigger aria-label={label}><SelectValue placeholder="Selecione…"/></SelectTrigger><SelectContent>{options.map(([v, title]) => <SelectItem key={v} value={v}>{title}</SelectItem>)}</SelectContent></Select>;
