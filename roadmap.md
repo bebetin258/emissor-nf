@@ -29,3 +29,9 @@
 - [x] Executar testes das regras e das gravações; 49 testes passaram e o bloqueio por login foi verificado em computador e celular.
 - [ ] Verificar lista, criação, edição e liberação com usuário autenticado — a conexão externa não permite gerar sessão de teste.
 - [ ] Verificar envio e validação reais do certificado — aguarda o serviço Python e EMISSOR_API_URL; formulário desabilitado enquanto ausente.
+
+## Notas emitidas e registro de alterações
+- [x] Consulta de notas com filtros, exportação, PDF/XML por link temporário e consulta pública.
+- [x] Registro de alterações somente leitura com nomes amigáveis.
+- [x] Endereço do serviço de emissão configurado; todas as páginas bloqueadas sem login (verificado).
+- [ ] Verificar as duas telas com usuário autenticado — a conexão externa não permite gerar sessão de teste.

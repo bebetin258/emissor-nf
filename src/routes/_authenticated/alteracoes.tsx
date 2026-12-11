@@ -5,7 +5,7 @@ import { History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoteSelect } from "@/components/emissor/lotes-shared";
 import { getAuditoria } from "@/lib/emissor/notas.functions";
-import { classeTipo, linhasAlteracao, tiposAuditoria } from "@/lib/emissor/auditoria";
+import { classeTipo, tiposAuditoria } from "@/lib/emissor/auditoria";
 import { dataHora } from "@/lib/emissor/format";
 import { pageHead } from "@/lib/emissor/head";
 const search = z.object({ periodo: z.string().default("30d").catch("30d"), cliente: z.string().default("todos").catch("todos"), tipo: z.string().default("todos").catch("todos"), page: z.number().default(1).catch(1) });
@@ -34,10 +34,10 @@ function Page() {
     </div>
     <section className="client-table"><div className="table-scroll"><table>
       <thead><tr>{["Data e hora", "Tipo", "Cliente", "O que mudou"].map(t => <th key={t}>{t}</th>)}</tr></thead>
-      <tbody>{data.eventos.map(e => { const linhas = linhasAlteracao(e.acao, e.alteracoes); return <tr key={e.id}>
+      <tbody>{data.eventos.map(e => <tr key={e.id}>
         <td>{dataHora(e.quando)}</td><td><span className={`status-pill ${classeTipo[e.tabela] ?? "status-info"}`}>{tiposAuditoria[e.tabela] ?? e.tabela}</span></td><td>{e.cliente_nome}</td>
-        <td><strong>{e.descricao ?? "—"}</strong>{linhas.length > 0 && <ul className="audit-changes">{linhas.map(l => <li key={l}>{l}</li>)}</ul>}</td>
-      </tr>; })}</tbody>
+        <td><strong>{e.descricao ?? "—"}</strong>{e.linhas.length > 0 && <ul className="audit-changes">{e.linhas.map(l => <li key={l}>{l}</li>)}</ul>}</td>
+      </tr>)}</tbody>
     </table></div>
     {!data.total && <div className="empty-state"><History/><h3>Nenhuma alteração no período</h3></div>}</section>
     {data.total > 50 && <div className="table-pagination"><span>{(page - 1) * 50 + 1}–{Math.min(page * 50, data.total)} de {data.total}</span><Button variant="outline" disabled={page <= 1} onClick={() => set({ page: page - 1 })}>Anterior</Button><Button variant="outline" disabled={page >= pages} onClick={() => set({ page: page + 1 })}>Próxima</Button></div>}

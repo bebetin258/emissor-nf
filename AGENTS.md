@@ -45,3 +45,4 @@ use the editor.
 - Persist batches as `validando` until all note chunks are saved, then expose approval; compensate failed preparation without changing schema, and never queue a partially prepared batch.
 - Subscribe to batch and note changes inside a cleaned-up effect with filtered unique channels, debounce query refreshes and poll active batches as a fallback so external emission remains observable.
 - Preserve original spreadsheets across sample-to-production batches; result downloads resolve only stored batch paths through short-lived authenticated signed URLs.
+- Format audit change lines server-side in a pure module and filter/paginate notes server-side; keeps jsonb out of serialized payloads and totals exact.

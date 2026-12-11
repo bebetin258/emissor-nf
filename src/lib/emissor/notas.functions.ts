@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { inicioPeriodo } from "./auditoria";
+import { inicioPeriodo, linhasAlteracao } from "./auditoria";
 import { termoBusca } from "./notas";
 async function pages<T>(read: (a: number, b: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const all: T[] = [];
@@ -48,5 +48,5 @@ export const getAuditoria = createServerFn({ method: "POST" }).middleware([requi
   const r = await s.order("quando", { ascending: false }).order("id", { ascending: false }).range((data.page - 1) * 50, data.page * 50 - 1);
   if (r.error) throw new Error("Não foi possível consultar o registro de alterações.");
   const nomes = new Map(clientes.map(c => [c.id, c.razao_social]));
-  return { eventos: (r.data ?? []).map(e => ({ ...e, alteracoes: JSON.parse(JSON.stringify(e.alteracoes ?? null)) as unknown, cliente_nome: e.cliente_id ? nomes.get(e.cliente_id) ?? "—" : "—" })), total: r.count ?? 0, clientes };
+  return { eventos: (r.data ?? []).map(({ alteracoes, ...e }) => ({ ...e, linhas: linhasAlteracao(e.acao, alteracoes), cliente_nome: e.cliente_id ? nomes.get(e.cliente_id) ?? "—" : "—" })), total: r.count ?? 0, clientes };
 });
