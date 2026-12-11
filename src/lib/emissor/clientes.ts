@@ -69,7 +69,7 @@ export function situacaoCertificado(c: Certificado | null) {
   return "valido";
 }
 export function exemploDescricao(modelo: string, aliquota: number, now: Date) {
-  return montarDescricao(modelo, now.getMonth() + 1, now.getFullYear(), "NOME", 1000, aliquota);
+  return montarDescricao(modelo, now.getMonth() + 1, now.getFullYear(), "NOME", 1000, aliquota, "SERVIÇO");
 }
 export function dataBR(value: string | null) {
   if (!value) return "—";

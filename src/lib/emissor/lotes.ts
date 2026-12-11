@@ -10,7 +10,7 @@ export type LinhaPlanilha = z.infer<typeof linhaSchema>;
 export type LinhaValidada = {
   linha_planilha: number; id_externo: string; competencia: string | null; tomador_documento: string; tomador_nome: string;
   valor: number | null; mensagem: string | null; status: "pendencia" | "ja_emitida" | "na_fila";
-  dados: { cpf_cnpj_tomador: string; nome_tomador: string; email_tomador: string; valor: number | null; descricao?: string; aluno: string; competencia: string | null };
+  dados: { cpf_cnpj_tomador: string; nome_tomador: string; email_tomador: string; valor: number | null; descricao?: string; aluno: string; competencia: string | null; endereco_tomador: string; cep_tomador: string; municipio_tomador: string; servico: string };
 };
 export const semAcentos = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function normalizarDocumento(value: string) {
@@ -63,7 +63,7 @@ export function validarLinhas(rows: LinhaPlanilha[], layout: LayoutForm, compete
     const status = motivos.length ? "pendencia" : emitidas.has(id) ? "ja_emitida" : "na_fila";
     return { linha_planilha: row.linha_planilha, id_externo: id, competencia: comp, tomador_documento: doc, tomador_nome: nome, valor,
       mensagem: motivos.length ? motivos.join(" ") : status === "ja_emitida" ? "Nota já emitida neste ambiente." : null, status,
-      dados: { cpf_cnpj_tomador: doc, nome_tomador: nome, email_tomador: text("email_tomador"), valor, ...(layout.regras.descricao_origem === "coluna" ? { descricao: text("descricao") } : {}), aluno: text("aluno"), competencia: comp } };
+      dados: { cpf_cnpj_tomador: doc, nome_tomador: nome, email_tomador: text("email_tomador"), valor, ...(layout.regras.descricao_origem === "coluna" ? { descricao: text("descricao") } : {}), aluno: text("aluno"), competencia: comp, endereco_tomador: text("endereco_tomador"), cep_tomador: text("cep_tomador").replace(/\D/g, ""), municipio_tomador: text("municipio_tomador"), servico: text("servico") } };
   });
 }
 export function resumoLinhas(rows: LinhaValidada[], amostra: boolean) {
@@ -89,4 +89,10 @@ export function podeAprovar(lote: Pick<Lote, "status" | "ambiente" | "validas">,
 }
 export function amostraAprovada(lote: Pick<Lote, "amostra" | "ambiente" | "status" | "validas" | "emitidas" | "rejeitadas">) {
   return lote.amostra && lote.ambiente === "homologacao" && lote.status === "concluido" && (lote.validas ?? 0) > 0 && lote.emitidas === lote.validas && lote.rejeitadas === 0;
+}export function enderecoNota(dados: unknown) {
+  const d = dados && typeof dados === "object" ? dados as Record<string, unknown> : {};
+  const t = (k: string) => typeof d[k] === "string" ? (d[k] as string).trim() : "";
+  const cep = t("cep_tomador").replace(/\D/g, "");
+  const partes = [t("endereco_tomador"), cep.length === 8 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep, t("municipio_tomador")].filter(Boolean);
+  return partes.length ? partes.join(" · ") : "—";
 }

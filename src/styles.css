@@ -248,6 +248,7 @@ tbody tr:hover { background: var(--muted); }
 .origin-planilha { color: var(--info-foreground); background: var(--info); }
 .origin-cadastro { color: var(--muted-foreground); background: var(--muted); }
 .origin-calculado { color: var(--success-foreground); background: var(--success); }
+.origin-opcional { color: var(--muted-foreground); background: var(--muted); }
 .origin-falta { color: var(--warning-foreground); background: var(--warning); }
 .nfse-paper { background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 4px; padding: 22px; }
 .nfse-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }

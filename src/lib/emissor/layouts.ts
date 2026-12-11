@@ -3,7 +3,8 @@ import type { Tables } from "@/integrations/supabase/types";
 import { meses } from "./descricao";
 export const campos = {
   cpf_cnpj_tomador: "CPF/CNPJ do tomador", nome_tomador: "Nome do tomador", email_tomador: "E-mail do tomador",
-  valor: "Valor do serviço", descricao: "Descrição do serviço", competencia: "Competência (mês)", aluno: "Nome do aluno", ignorar: "Não usar",
+  valor: "Valor do serviço", descricao: "Descrição do serviço", competencia: "Competência (mês)", aluno: "Nome do aluno",
+  endereco_tomador: "Endereço do tomador", cep_tomador: "CEP do tomador", municipio_tomador: "Município do tomador", servico: "Serviço (ex.: nível de ensino)", ignorar: "Não usar",
 };
 export type Campo = keyof typeof campos;
 export const layoutSchema = z.object({

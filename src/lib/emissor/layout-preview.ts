@@ -1,13 +1,17 @@
-import { montarDescricao } from "./descricao";
+import { descricaoDaColuna, montarDescricao } from "./descricao";
 import { campos, lerCompetencia, numeroBR, type Campo, type LayoutForm, type Prestador } from "./layouts";
 import { documento, moeda } from "./format";
 import { regimes } from "./clientes";
-export type PreviewField = { label: string; value: string; origem: "planilha" | "cadastro" | "calculado" | "falta"; detalhe: string };
+export type PreviewField = { label: string; value: string; origem: "planilha" | "cadastro" | "calculado" | "falta" | "opcional"; detalhe: string };
 export function previaNota(form: LayoutForm, cliente: Prestador, exemplo: Record<string, string>, arquivo: string, municipio: string, referencia: { mes: number; ano: number }) {
   const fromSheet = (campo: Campo): PreviewField => {
     const coluna = Object.keys(form.mapeamento).find(c => form.mapeamento[c] === campo);
     return { label: campos[campo], value: coluna ? exemplo[coluna] || "—" : "—", origem: coluna ? "planilha" : "falta", detalhe: coluna ? `Planilha · coluna ${coluna}` : `Falta mapear: marque a coluna como '${campos[campo]}'` };
   };
+  const opcional = (campo: Campo, label: string): PreviewField => { const f = fromSheet(campo); return f.origem === "falta" ? { label, value: "—", origem: "opcional", detalhe: "Opcional" } : { ...f, label }; };
+  const endereco = opcional("endereco_tomador", "Endereço"); const cep = opcional("cep_tomador", "CEP"); const municipioTomador = opcional("municipio_tomador", "Município");
+  const cepDigits = cep.value.replace(/\D/g, ""); if (cep.origem === "planilha" && cepDigits.length === 8) cep.value = `${cepDigits.slice(0, 5)}-${cepDigits.slice(5)}`;
+  const servicoCampo = opcional("servico", "Serviço"); const servicoTxt = servicoCampo.value === "—" ? "" : servicoCampo.value;
   const cadastro = (label: string, value: string): PreviewField => ({ label, value, origem: "cadastro", detalhe: "Cadastro do cliente" });
   const calculated = (label: string, value: string, detalhe = "Calculado"): PreviewField => ({ label, value, origem: "calculado", detalhe });
   const cpf = fromSheet("cpf_cnpj_tomador"); if (cpf.value !== "—") cpf.value = documento(cpf.value);
@@ -23,11 +27,11 @@ export function previaNota(form: LayoutForm, cliente: Prestador, exemplo: Record
   let descricao: PreviewField;
   if (form.regras.descricao_origem === "coluna") {
     descricao = fromSheet("descricao");
-    if (descricao.value !== "—" && amount !== null) descricao.value += ` OBS: Lei 12.741/2012 valor aproximado tributos ${tributos.value} alíquota ${cliente.aliquota_tributos_aproximada.toLocaleString("pt-BR")}%`;
+    if (descricao.value !== "—" && amount !== null) descricao.value = descricaoDaColuna(descricao.value, amount, cliente.aliquota_tributos_aproximada, servicoTxt);
   } else {
-    descricao = calculated("Descrição do serviço", comp && amount !== null ? montarDescricao(cliente.descricao_modelo, comp.mes, comp.ano, fromSheet("aluno").value === "—" ? "" : fromSheet("aluno").value, amount, cliente.aliquota_tributos_aproximada) : "—", "Calculado · modelo do cadastro");
+    descricao = calculated("Descrição do serviço", comp && amount !== null ? montarDescricao(cliente.descricao_modelo, comp.mes, comp.ano, fromSheet("aluno").value === "—" ? "" : fromSheet("aluno").value, amount, cliente.aliquota_tributos_aproximada, servicoTxt) : "—", "Calculado · modelo do cadastro");
   }
   return { topo: [competencia, identificador], prestador: [cadastro("Razão social", cliente.razao_social), cadastro("CNPJ", documento(cliente.cnpj)), cadastro("Município", `${municipio} · ${cliente.uf}`)],
-    tomador: [cpf, fromSheet("nome_tomador"), fromSheet("email_tomador")], servico: [cadastro("Código de tributação", cliente.codigo_tributacao_nacional), descricao],
+    tomador: [cpf, fromSheet("nome_tomador"), fromSheet("email_tomador"), endereco, cep, municipioTomador], servico: [cadastro("Código de tributação", cliente.codigo_tributacao_nacional), servicoCampo, descricao],
     valores: [valor, tributos, cadastro("ISS", `${cliente.iss_retido ? "Retido" : "Não retido"} · ${regimes[cliente.regime as keyof typeof regimes] ?? cliente.regime}`)] };
 }
