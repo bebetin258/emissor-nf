@@ -24,8 +24,8 @@ describe("Prévia fiscal", () => {
   const preview = (f = layoutValido(), ex = exemploLayout, name = "notas_novembro_2026.xlsx") => previaNota(f, clienteLayout, ex, name, "São Paulo", { mes: 12, ano: 2026 });
   it("usa mês capitalizado, aluno e tributos com duas casas e vírgula", () => expect(montarDescricao("{mes}/{ano}{aluno} · {valor_tributos} · {aliquota}", 12, 2026, "ANA", 1000, 8.5)).toBe("Dezembro/2026 - Aluno: ANA · 85,00 · 8,5"));
   it("omite marcador do aluno quando ausente", () => expect(montarDescricao("{mes}{aluno}", 12, 2026, "", 1000, 8.5)).toBe("Dezembro"));
-  it("monta descrição do modelo e calcula tributos nota a nota", () => { const p = preview(); expect(p.servico[1]?.value).toBe("Serviço em Dezembro/2026 - Aluno: ANA. Lei 12.741: R$ 85,00 (8,5%)"); expect(p.valores[1]?.value.replace(/\s/g, "")).toBe("R$85,00"); });
-  it("acrescenta a frase da Lei 12.741 à descrição da coluna", () => { const f = layoutValido(); f.regras.descricao_origem = "coluna"; expect(preview(f).servico[1]?.value).toContain("Mensalidade OBS: Lei 12.741/2012"); });
+  it("monta descrição do modelo e calcula tributos nota a nota", () => { const p = preview(); expect(p.servico[2]?.value).toBe("Serviço em Dezembro/2026 - Aluno: ANA. Lei 12.741: R$ 85,00 (8,5%)"); expect(p.valores[1]?.value.replace(/\s/g, "")).toBe("R$85,00"); });
+  it("acrescenta a frase da Lei 12.741 à descrição da coluna", () => { const f = layoutValido(); f.regras.descricao_origem = "coluna"; expect(preview(f).servico[2]?.value).toContain("OBS: Lei 12741/2012 valor aproximado tributos R$ 85,00 aliquota 8,5%"); });
   it("lê competência do nome do arquivo", () => { const f = layoutValido(); f.competencia_origem = "arquivo"; expect(preview(f).topo[0]?.value).toBe("11/2026"); });
   it("lê competência da coluna", () => { const f = layoutValido(); f.competencia_origem = "coluna"; expect(preview(f).topo[0]?.value).toBe("12/2026"); });
   it("identificador inclui mês e 1ª nota quando múltiplas", () => { const f = layoutValido(); f.multiplas_por_identificador = true; expect(preview(f).topo[1]?.value).toBe("12345678901 · 12/2026 · 1ª nota"); });
