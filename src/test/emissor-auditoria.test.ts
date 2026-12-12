@@ -13,3 +13,11 @@ describe("notas", () => {
   it("consulta pública por ambiente", () => { expect(consultaPublica("producao")).toBe("https://www.nfse.gov.br/ConsultaPublica"); expect(consultaPublica("homologacao")).toBe("https://www.producaorestrita.nfse.gov.br/ConsultaPublica"); });
   it("chave curta", () => { expect(chaveCurta("1234567890123456789012")).toBe("12345678901234567…"); });
 });
+import { descricaoCertificado } from "@/lib/emissor/auditoria";
+describe("certificado desativado", () => {
+  const e = { tabela: "certificados", acao: "alteracao", quando: "2026-12-01T10:00:00Z", cliente_id: "c1", descricao: "Certificado alterado" };
+  const alt = { ativo: { de: true, para: false } };
+  it("vira removido sem outro ativo", () => expect(descricaoCertificado(e, alt, [])).toBe("Certificado removido"));
+  it("vira substituído com ativo mais novo", () => expect(descricaoCertificado(e, alt, [{ cliente_id: "c1", criado_em: "2026-12-01T10:00:01Z" }])).toBe("Certificado substituído"));
+  it("mantém outras alterações", () => expect(descricaoCertificado(e, { titular_nome: { de: "A", para: "B" } }, [])).toBe("Certificado alterado"));
+});

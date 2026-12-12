@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { ShieldCheck, Upload, Info } from "lucide-react";
+import { ShieldCheck, Upload, Info, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,28 @@ export function ClienteCertificado({ id, certificado, refresh }: { id?: string; 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
   const disabled = !EMISSOR_API_URL || !id || busy;
+  const [confirmar, setConfirmar] = useState(false);
+  const [removendo, setRemovendo] = useState(false);
+  const [erroRemocao, setErroRemocao] = useState("");
+  async function remover() {
+    if (!id || !EMISSOR_API_URL || removendo) return;
+    setRemovendo(true); setErroRemocao("");
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session?.access_token) { setErroRemocao("Sua sessão expirou. Entre novamente."); return; }
+      let response: Response;
+      try { response = await fetch(`${EMISSOR_API_URL.replace(/\/$/, "")}/certificados/${encodeURIComponent(id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${data.session.access_token}` }, signal: AbortSignal.timeout(60_000) }); }
+      catch { setErroRemocao("Não foi possível falar com o serviço de emissão. Tente novamente."); return; }
+      const json: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const e = z.object({ message: z.string().max(500) }).safeParse(json);
+        setErroRemocao(e.success ? e.data.message : "Não foi possível remover o certificado. Tente novamente."); return;
+      }
+      setConfirmar(false);
+      setResult({ ok: true, message: "Certificado removido." });
+      try { await refresh(); } catch { setResult({ ok: false, message: "O certificado foi removido, mas não foi possível atualizar os dados. Recarregue a página." }); }
+    } finally { setRemovendo(false); }
+  }
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (disabled || !id || !form.current) return;
@@ -59,7 +82,7 @@ export function ClienteCertificado({ id, certificado, refresh }: { id?: string; 
   }
   return <section className="client-section" aria-labelledby="certificado-heading">
     <div className="client-section-title"><ShieldCheck/><h2 id="certificado-heading">Certificado digital A1</h2></div>
-    {certificado ? <div className="certificate-current"><CertificadoBadge certificado={certificado}/><dl><div><dt>CNPJ do titular</dt><dd>{documento(certificado.cnpj_titular ?? "")}</dd></div><div><dt>Titular</dt><dd>{certificado.titular_nome ?? "—"}</dd></div><div><dt>Validade</dt><dd>{dataBR(certificado.valido_de)} a {dataBR(certificado.valido_ate)}</dd></div><div><dt>Dias para vencer</dt><dd>{certificado.dias_para_vencer ?? "—"}</dd></div></dl></div> : <p className="section-note">Nenhum certificado cadastrado</p>}
+    {certificado ? <div className="certificate-current"><div className="certificate-actions"><CertificadoBadge certificado={certificado}/><Button type="button" variant="outline" className="btn-danger-outline" disabled={!EMISSOR_API_URL || !id || removendo} title={!EMISSOR_API_URL ? "O serviço de emissão ainda não foi configurado." : undefined} onClick={() => { setErroRemocao(""); setConfirmar(true); }}><Trash2/>Remover certificado</Button></div><dl><div><dt>CNPJ do titular</dt><dd>{documento(certificado.cnpj_titular ?? "")}</dd></div><div><dt>Titular</dt><dd>{certificado.titular_nome ?? "—"}</dd></div><div><dt>Validade</dt><dd>{dataBR(certificado.valido_de)} a {dataBR(certificado.valido_ate)}</dd></div><div><dt>Dias para vencer</dt><dd>{certificado.dias_para_vencer ?? "—"}</dd></div></dl></div> : <p className="section-note">Nenhum certificado cadastrado</p>}
     {!EMISSOR_API_URL && <div className="notice notice-warning"><Info/><span>O serviço de emissão ainda não foi configurado.</span></div>}
     {!id && <p className="section-note">Salve o cliente antes de enviar o certificado.</p>}
     <form ref={form} onSubmit={upload} className="certificate-form" autoComplete="off">
@@ -68,6 +91,18 @@ export function ClienteCertificado({ id, certificado, refresh }: { id?: string; 
       <Button type="submit" disabled={disabled}><Upload/>{busy ? "Validando…" : "Enviar e validar certificado"}</Button>
     </form>
     {result && <div role={result.ok ? "status" : "alert"} className={`notice ${result.ok ? "notice-success" : "notice-danger"}`}>{result.message}</div>}
+    {certificado && <AlertDialog open={confirmar} onOpenChange={o => { if (!removendo) setConfirmar(o); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>Remover o certificado deste cliente?</AlertDialogTitle>
+          <AlertDialogDescription>O arquivo e a senha do certificado de {certificado.titular_nome ?? "titular não informado"} (CNPJ {documento(certificado.cnpj_titular ?? "")}, válido até {dataBR(certificado.valido_ate)}) serão apagados. Os lotes deste cliente só poderão ser emitidos depois que um novo certificado for enviado. Notas já emitidas não são afetadas.</AlertDialogDescription>
+        </AlertDialogHeader>
+        {erroRemocao && <div role="alert" className="notice notice-danger">{erroRemocao}</div>}
+        <AlertDialogFooter>
+          <Button type="button" variant="outline" disabled={removendo} onClick={() => setConfirmar(false)}>Cancelar</Button>
+          <Button type="button" variant="destructive" disabled={removendo} onClick={remover}><Trash2/>{removendo ? "Removendo…" : "Remover certificado"}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>}
     <p className="section-note">O arquivo e a senha ficam criptografados. Depois de salva, a senha não é exibida, só pode ser trocada.</p>
   </section>;
 }

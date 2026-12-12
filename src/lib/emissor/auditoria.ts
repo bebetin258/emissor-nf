@@ -37,3 +37,11 @@ export function inicioPeriodo(periodo: string, now: Date): string | null {
   if (periodo === "mes") return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
   return new Date(now.getTime() - 30 * 86400000).toISOString();
 }
+/** Certificate deactivation reads as removal, or replacement when the client has a newer active certificate. */
+export function descricaoCertificado(e: { tabela: string; acao: string; quando: string; cliente_id: string | null; descricao: string | null }, alteracoes: unknown, ativos: { cliente_id: string; criado_em: string }[]): string | null {
+  if (e.tabela !== "certificados" || e.acao !== "alteracao" || !alteracoes || typeof alteracoes !== "object") return e.descricao;
+  const ativo = (alteracoes as Record<string, unknown>)["ativo"] as { de?: unknown; para?: unknown } | undefined;
+  if (!ativo || ativo.de !== true || ativo.para !== false) return e.descricao;
+  const substituido = ativos.some(c => c.cliente_id === e.cliente_id && new Date(c.criado_em).getTime() > new Date(e.quando).getTime());
+  return substituido ? "Certificado substituído" : "Certificado removido";
+}

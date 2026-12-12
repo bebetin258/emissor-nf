@@ -291,3 +291,6 @@ tbody tr:hover { background: var(--muted); }
 .lote-sample-result { margin: 24px 0; }.lote-result-actions { margin: 26px 0; }.lote-page .client-actions > button { white-space: normal; min-height: 44px; height: auto; }
 @media (max-width: 600px) { .lote-steps li { flex-direction: column; gap: 7px; padding: 12px 4px; font-size: 11px; }.lote-metrics { grid-template-columns: minmax(0, 1fr); gap: 12px; }.lote-metrics .metric-card { min-height: 110px; }.lote-page .notice { flex-wrap: wrap; }.lote-page .client-actions { flex-direction: column-reverse; }.lote-production-confirm { padding: 18px 14px; }.lote-result-actions > *, .lote-files button { width: 100%; }.lote-sample-result > button { width: 100%; white-space: normal; height: auto; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; } }
+.certificate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.btn-danger-outline { border-color: var(--danger-foreground); color: var(--danger-foreground); }
+.btn-danger-outline:hover:not(:disabled) { background: var(--danger); color: var(--danger-foreground); }
