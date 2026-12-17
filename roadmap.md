@@ -1,9 +1,9 @@
 # Emissor NFS-e
 ## Tributação de PIS/COFINS e IBS/CBS
 - [x] Adicionar padrões ao cadastro, validação e retorno à homologação ao alterar cliente em produção.
-- [ ] Adicionar escolha recolhível no novo lote, resumo e etiqueta de alteração.
-- [ ] Persistir e exibir a tributação na prévia e no resultado, preservando-a após amostra e no reprocessamento — `lotes.tributacao` não existe no banco conectado; aguarda orientação do proprietário.
-- [x] Exibir PIS/COFINS, retenções e IBS/CBS na prévia do layout e testar todas as regras; 130 testes aprovados.
+- [x] Adicionar escolha recolhível no novo lote, resumo e etiqueta de alteração.
+- [x] Persistir e exibir a tributação na prévia e no resultado, preservando-a após amostra e no reprocessamento; coluna confirmada no banco e quatro testes de servidor aprovados.
+- [x] Exibir PIS/COFINS, retenções e IBS/CBS na prévia do layout e testar todas as regras; 137 testes aprovados e compilação sem erros.
 ## Lotes — preparação e acompanhamento
 - [ ] Implementar leitura e validação por layout, duplicidades e amostra de 3 notas.
 - [ ] Preparar lotes e notas nas tabelas existentes, aprovar, excluir prévia e reprocessar rejeições com verificação no servidor.

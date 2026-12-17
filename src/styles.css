@@ -167,6 +167,15 @@ tbody tr:hover { background: var(--muted); }
 .field-error { color: var(--danger-foreground); font-size: 12px; margin-top: 5px; line-height: 1.6; }
 .client-editor [aria-invalid="true"] { border-color: var(--danger-foreground); }
 .client-subheading { font-size: 14px; font-weight: 600; margin: 8px 0 16px; }
+.lote-tax-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+.lote-tax-heading { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 14px; }
+.lote-tax-heading p { margin: 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.6; text-align: right; }
+.lote-tax-trigger { min-height: 44px; gap: 8px; padding: 8px 4px; font-weight: 600; }
+.lote-tax-trigger .lote-tax-chevron { margin-left: 2px; transition: transform 160ms ease; }
+.lote-tax-trigger[data-state="open"] .lote-tax-chevron { transform: rotate(180deg); }
+.lote-tax-content { border-top: 1px solid var(--border); padding: 20px; }
+.lote-tax-content .tax-fields { margin-bottom: 18px; }
+@media (max-width: 760px) { .lote-tax-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .lote-tax-heading p { grid-column: 1 / -1; text-align: left; padding: 0 4px 8px; } }
 .tax-default-block { border-top: 1px solid var(--border); margin: 24px 0; padding-top: 22px; }
 .tax-default-block > .section-note { margin: -8px 0 20px; }
 .tax-fields { margin-top: 18px; }

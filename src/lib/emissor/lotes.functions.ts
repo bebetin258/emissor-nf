@@ -5,9 +5,10 @@ import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { layoutInicial, layoutSchema } from "./layouts";
 import { ambienteLote, amostraAprovada, certificadoPodeEmitir, erroNotasEnviadas, linhaSchema, podeAprovar, resumoLinhas, statusExclusaoLote, statusNotaEnviada, statusPermiteExcluirLote, validarLinhas } from "./lotes";
+import { lerTributacaoLote, tributacaoLoteSchema } from "./tributacao";
 type DB = SupabaseClient<Database>;
 const idSchema = z.object({ id: z.uuid() });
-const loteColumns = "id,cliente_id,arquivo_nome,arquivo_path,competencia,ambiente,amostra,status,total_linhas,validas,pendencias,emitidas,rejeitadas,valor_total,relatorio_path,planilha_resultado_path,zip_path,mensagem,aprovado_em,iniciado_em,concluido_em,criado_em" as const;
+const loteColumns = "id,cliente_id,arquivo_nome,arquivo_path,competencia,ambiente,amostra,tributacao,status,total_linhas,validas,pendencias,emitidas,rejeitadas,valor_total,relatorio_path,planilha_resultado_path,zip_path,mensagem,aprovado_em,iniciado_em,concluido_em,criado_em" as const;
 const notaColumns = "id,lote_id,cliente_id,ambiente,linha_planilha,id_externo,competencia,tomador_documento,tomador_nome,valor,dados,status,serie,numero_dps,id_dps,numero_nfse,chave_acesso,mensagem,xml_path,pdf_path,tentativas,processado_em,criado_em" as const;
 async function pages<T>(read: (a: number, b: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const all: T[] = [];
@@ -57,23 +58,27 @@ export const getLote = createServerFn({ method: "POST" }).middleware([requireSup
 export const getNovoLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const db = context.supabase;
   const [clientes, layouts, certificados] = await Promise.all([
-    pages((a, b) => db.from("clientes").select("id,razao_social,cnpj,status_emissao").eq("ativo", true).order("razao_social").order("id").range(a, b)),
+    pages((a, b) => db.from("clientes").select("id,razao_social,cnpj,status_emissao,iss_retido,piscofins_cst,tp_ret_pis_cofins,destacar_ibscbs,ibscbs_cst,ibscbs_cclasstrib,ibscbs_cindop").eq("ativo", true).order("razao_social").order("id").range(a, b)),
     pages((a, b) => db.from("layouts").select("id,cliente_id,nome,aba,linha_cabecalho,mapeamento,regras,competencia_origem,coluna_identificador,multiplas_por_identificador,criado_em,atualizado_em").order("id").range(a, b)),
     pages((a, b) => db.from("v_certificados").select("id,cliente_id,ativo,cnpj_titular,valido_ate,situacao,criado_em").eq("ativo", true).order("criado_em", { ascending: false }).order("id").range(a, b)),
   ]); return { clientes, layouts, certificados };
 });
-const prepararSchema = z.object({ cliente_id: z.uuid(), layout_revisao: z.string(), ambiente: z.enum(["homologacao", "producao"]), amostra: z.boolean(), competencia_tela: z.string(), arquivo_nome: z.string().min(1).max(255), linhas: z.array(linhaSchema).min(1), origem_amostra: z.uuid().optional() });
+const prepararSchema = z.object({ cliente_id: z.uuid(), layout_revisao: z.string(), ambiente: z.enum(["homologacao", "producao"]), amostra: z.boolean(), tributacao: tributacaoLoteSchema, competencia_tela: z.string(), arquivo_nome: z.string().min(1).max(255), linhas: z.array(linhaSchema).min(1), origem_amostra: z.uuid().optional() });
 async function preparar(db: DB, data: z.infer<typeof prepararSchema>) {
   const c = await config(db, data.cliente_id);
   if (c.revisao !== data.layout_revisao) throw new Error("O layout mudou. Recarregue e valide novamente a planilha.");
   if (ambienteLote(c.cliente.status_emissao, data.amostra) !== data.ambiente || (data.amostra && c.cliente.status_emissao !== "producao")) throw new Error("A liberação do cliente mudou. Recarregue antes de preparar o lote.");
+  let tributacao = data.tributacao;
   if (data.origem_amostra) {
     const source = await loteById(db, data.origem_amostra);
     if (!amostraAprovada(source) || source.cliente_id !== data.cliente_id || data.amostra || data.ambiente !== "producao" || source.arquivo_nome !== data.arquivo_nome) throw new Error("A amostra não foi aprovada ou não pertence a este cliente.");
+    const original = lerTributacaoLote(source.tributacao);
+    if (!original) throw new Error("A amostra não possui uma tributação válida registrada.");
+    tributacao = original;
   }
   const preliminar = validarLinhas(data.linhas, c.layout, data.competencia_tela, data.arquivo_nome);
   const existentes = await emitidas(db, data.cliente_id, data.ambiente, preliminar.filter(r => r.status === "na_fila").map(r => r.id_externo));
-  return { linhas: validarLinhas(data.linhas, c.layout, data.competencia_tela, data.arquivo_nome, existentes), certificado: c.certificado };
+  return { linhas: validarLinhas(data.linhas, c.layout, data.competencia_tela, data.arquivo_nome, existentes), certificado: c.certificado, tributacao };
 }
 export const validarLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(prepararSchema).handler(async ({ context, data }) => preparar(context.supabase, data));
 export const criarLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(prepararSchema.extend({ arquivo_path: z.string().min(1) })).handler(async ({ context, data }) => {
@@ -85,7 +90,7 @@ export const criarLote = createServerFn({ method: "POST" }).middleware([requireS
   if (data.origem_amostra) { const source = await loteById(db, data.origem_amostra); if (source.arquivo_path !== data.arquivo_path) throw new Error("A planilha não corresponde à amostra aprovada."); }
   const comps = [...new Set(prepared.linhas.map(r => r.competencia).filter((c): c is string => Boolean(c)))];
   const created = await db.from("lotes").insert({ cliente_id: data.cliente_id, arquivo_nome: data.arquivo_nome, arquivo_path: data.arquivo_path, competencia: comps.length === 1 ? comps[0] ?? null : null,
-    ambiente: data.ambiente, amostra: data.amostra, status: "validando", total_linhas: resumo.total_linhas, validas: resumo.validas, pendencias: resumo.pendencias, valor_total: resumo.valor_total }).select("id").single();
+    ambiente: data.ambiente, amostra: data.amostra, tributacao: prepared.tributacao, status: "validando", total_linhas: resumo.total_linhas, validas: resumo.validas, pendencias: resumo.pendencias, valor_total: resumo.valor_total }).select("id").single();
   if (created.error || !created.data) throw new Error("Não foi possível criar o lote. Nenhuma emissão foi autorizada.");
   const id = created.data.id;
   try {
@@ -178,7 +183,9 @@ export const getAmostraProducao = createServerFn({ method: "POST" }).middleware(
   const lote = await loteById(context.supabase, data.id);
   const c = await config(context.supabase, lote.cliente_id);
   if (!amostraAprovada(lote) || c.cliente.status_emissao !== "producao") throw new Error("A amostra precisa estar concluída sem rejeições e o cliente liberado para produção.");
+  const tributacao = lerTributacaoLote(lote.tributacao);
+  if (!tributacao) throw new Error("A amostra não possui uma tributação válida registrada.");
   const signed = await context.supabase.storage.from("planilhas").createSignedUrl(lote.arquivo_path, 300);
   if (signed.error || !signed.data) throw new Error("Não foi possível reler a planilha da amostra.");
-  return { layout: c.layout, revisao: c.revisao, url: signed.data.signedUrl };
+  return { layout: c.layout, revisao: c.revisao, tributacao, url: signed.data.signedUrl };
 });

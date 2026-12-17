@@ -15,6 +15,7 @@ import { aprovarLote, arquivoLote, reprocessarLote, type getLote } from "@/lib/e
 import { LoteMetric, LoteSelect, LoteSteps, NotasLoteTabela } from "./lotes-shared";
 import { LoteExcluir } from "./lote-excluir";
 import { LoteAmostra } from "./lote-amostra";
+import { lerTributacaoLote, resumoTributacao } from "@/lib/emissor/tributacao";
 type DadosLote = Awaited<ReturnType<typeof getLote>>;
 export function LoteDetalhe({ dados }: { dados: DadosLote }) {
   const { lote, notas, cliente, certificadoValido } = dados;
@@ -23,6 +24,7 @@ export function LoteDetalhe({ dados }: { dados: DadosLote }) {
   const approve = useServerFn(aprovarLote); const retry = useServerFn(reprocessarLote); const getFile = useServerFn(arquivoLote);
   const previa = lote.status === "aguardando_aprovacao"; const working = lote.status === "na_fila" || lote.status === "emitindo"; const result = lote.status === "concluido" || lote.status === "erro";
   const stats = progressoNotas(notas); const ready = notas.filter(n => n.status === "na_fila"); const pending = notas.filter(n => n.status === "pendencia"); const already = notas.filter(n => n.status === "ja_emitida");
+  const tributacao = lerTributacaoLote(lote.tributacao);
   useEffect(() => { setConfirmacao(""); setError(""); setFiltro("todos"); }, [lote.id]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -49,7 +51,7 @@ export function LoteDetalhe({ dados }: { dados: DadosLote }) {
   const approved = podeAprovar(lote, cliente.status_emissao, certificadoValido, confirmacao) && cliente.ativo;
   const recent = notas.filter(n => ["emitida", "rejeitada", "incerta"].includes(n.status)).sort((a, b) => (b.processado_em ?? b.criado_em).localeCompare(a.processado_em ?? a.criado_em)).slice(0, 10);
   return <div className="lote-page"><header className="page-heading"><div><h1>{previa ? "Prévia do lote" : working ? lote.amostra ? "Enviando amostra em homologação…" : "Emitindo notas…" : result ? "Resultado do lote" : "Detalhes do lote"}</h1><p>{cliente.razao_social} · {lote.arquivo_nome}</p></div><span className={`status-pill ${lote.ambiente === "producao" ? "status-success" : "status-info"}`}>{lote.amostra ? "Homologação · amostra" : ambienteNome(lote.ambiente)}{lote.competencia ? ` · ${competencia(lote.competencia)}` : ""}</span></header>
-    <LoteSteps step={previa ? 2 : working ? 3 : result ? 4 : 1}/><Button asChild variant="link" className="lote-back"><Link to="/lotes"><ArrowLeft/>Lotes</Link></Button>
+    <LoteSteps step={previa ? 2 : working ? 3 : result ? 4 : 1}/>{(previa || result) && <section className="lote-tax-summary"><strong>Tributação deste lote</strong><p>{tributacao ? resumoTributacao(tributacao) : "Tributação não registrada neste lote."}</p></section>}<Button asChild variant="link" className="lote-back"><Link to="/lotes"><ArrowLeft/>Lotes</Link></Button>
     {mostrarExclusaoDetalhe(lote.status, notas) && <LoteExcluir lote={lote} cliente={cliente.razao_social} disabled={busy} onSuccess={() => navigate({ to: "/lotes", search: { excluido: true } })}/>}
     {error && <div className="notice notice-danger" role="alert"><AlertCircle/><span>{error}</span></div>}
     {realtimeError && <p className="section-note">Reconectando acompanhamento…</p>}

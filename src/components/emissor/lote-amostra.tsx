@@ -7,7 +7,8 @@ import { LoaderCircle, FileCheck2 } from "lucide-react";
 import { getAmostraProducao, criarLote, validarLote } from "@/lib/emissor/lotes.functions";
 import { lerLinhasLote } from "@/lib/emissor/lotes-planilha";
 import { resumoLinhas, type Lote, type LinhaPlanilha } from "@/lib/emissor/lotes";
-type ProductionPayload = { cliente_id: string; layout_revisao: string; ambiente: "producao"; amostra: false; competencia_tela: string; arquivo_nome: string; linhas: LinhaPlanilha[]; origem_amostra: string; arquivo_path: string };
+import type { TributacaoLote } from "@/lib/emissor/tributacao";
+type ProductionPayload = { cliente_id: string; layout_revisao: string; ambiente: "producao"; amostra: false; tributacao: TributacaoLote; competencia_tela: string; arquivo_nome: string; linhas: LinhaPlanilha[]; origem_amostra: string; arquivo_path: string };
 export function LoteAmostra({ lote }: { lote: Lote }) {
   const [prepared, setPrepared] = useState<{ payload: ProductionPayload; quantidade: number } | null>(null); const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [reload, setReload] = useState(0);
   const getConfig = useServerFn(getAmostraProducao); const validate = useServerFn(validarLote); const create = useServerFn(criarLote);
@@ -21,7 +22,7 @@ export function LoteAmostra({ lote }: { lote: Lote }) {
         const response = await fetch(c.url, { signal: AbortSignal.timeout(60_000) });
         if (!response.ok) throw new Error("Não foi possível reler a planilha original.");
         const rows = await lerLinhasLote(await response.arrayBuffer(), c.layout);
-        const payload: ProductionPayload = { cliente_id: lote.cliente_id, layout_revisao: c.revisao, ambiente: "producao", amostra: false, competencia_tela: lote.competencia ?? "", arquivo_nome: lote.arquivo_nome, linhas: rows, origem_amostra: lote.id, arquivo_path: lote.arquivo_path };
+        const payload: ProductionPayload = { cliente_id: lote.cliente_id, layout_revisao: c.revisao, ambiente: "producao", amostra: false, tributacao: c.tributacao, competencia_tela: lote.competencia ?? "", arquivo_nome: lote.arquivo_nome, linhas: rows, origem_amostra: lote.id, arquivo_path: lote.arquivo_path };
         const result = await validate({ data: payload });
         if (!canceled) setPrepared({ payload, quantidade: resumoLinhas(result.linhas, false).validas });
       } catch (e) { if (!canceled) setError(e instanceof Error ? e.message : "Não foi possível preparar a produção."); }
