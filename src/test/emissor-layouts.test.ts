@@ -30,6 +30,7 @@ describe("Prévia fiscal", () => {
   it("lê competência da coluna", () => { const f = layoutValido(); f.competencia_origem = "coluna"; expect(preview(f).topo[0]?.value).toBe("12/2026"); });
   it("identificador inclui mês e 1ª nota quando múltiplas", () => { const f = layoutValido(); f.multiplas_por_identificador = true; expect(preview(f).topo[1]?.value).toBe("12345678901 · 12/2026 · 1ª nota"); });
   it("campos sem mapeamento não recebem valores inventados", () => { const f = layoutValido(); f.mapeamento["CPF"] = "ignorar"; expect(preview(f).tomador[0]).toMatchObject({ value: "—", origem: "falta" }); });
+  it("mostra PIS/COFINS, retenções e IBS/CBS com a origem no cadastro", () => { const fields = preview().valores.slice(3); expect(fields.map(f => f.label)).toEqual(["PIS/COFINS", "Retenções", "IBS/CBS"]); expect(fields.map(f => f.value)).toEqual(["08 – Sem incidência (Simples Nacional)", "0 – Não retidos", "000 / 000001 – Tributada integralmente · cIndOp 030101"]); expect(fields.every(f => f.origem === "cadastro" && f.detalhe === "Cadastro do cliente")).toBe(true); });
   it("formata valores BR e rejeita vazios", () => { expect(numeroBR("R$ 1.234,56")).toBe(1234.56); expect(numeroBR("")).toBeNull(); expect(numeroBR("—")).toBeNull(); });
   it("interpreta competências numéricas e nomes com acento", () => { expect(lerCompetencia("notas_março_2026.xlsx")).toEqual({ mes: 3, ano: 2026 }); expect(lerCompetencia("2026-12")).toEqual({ mes: 12, ano: 2026 }); expect(lerCompetencia("13/2026")).toBeNull(); });
 });

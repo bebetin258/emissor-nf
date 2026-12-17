@@ -4,11 +4,11 @@ export const tiposAuditoria: Record<string, string> = { clientes: "Cliente", cer
 export const classeTipo: Record<string, string> = { clientes: "status-success", certificados: "status-warning", layouts: "status-purple", lotes: "status-info" };
 export const nomesCampos: Record<string, string> = {
   razao_social: "Razão social", regime: "Regime", codigo_tributacao_nacional: "Código de tributação nacional", codigo_tributacao_municipal: "Código municipal",
-  codigo_nbs: "NBS", iss_retido: "ISS retido", aliquota_federal: "Tributos aproximados federais", aliquota_estadual: "Tributos aproximados estaduais",
+  codigo_nbs: "NBS", iss_retido: "ISS retido", piscofins_cst: "PIS/COFINS", tp_ret_pis_cofins: "Retenção de PIS/COFINS/CSLL", destacar_ibscbs: "Destacar IBS/CBS", ibscbs_cst: "Situação do IBS/CBS", ibscbs_cclasstrib: "cClassTrib", ibscbs_cindop: "cIndOp", aliquota_federal: "Tributos aproximados federais", aliquota_estadual: "Tributos aproximados estaduais",
   aliquota_municipal: "Tributos aproximados municipais", aliquota_tributos_aproximada: "Tributos aproximados (total)", descricao_modelo: "Modelo da descrição",
   serie_dps: "Série da DPS", proximo_numero_dps: "Próximo número da DPS", status_emissao: "Status de emissão", liberado_em: "Liberado em", ativo: "Ativo",
   mapeamento: "Colunas da planilha", regras: "Regras de leitura", competencia_origem: "Origem da competência", coluna_identificador: "Coluna identificadora",
-  multiplas_por_identificador: "Mais de uma nota por identificador", status: "Status", aprovado_em: "Aprovado em",
+  multiplas_por_identificador: "Mais de uma nota por identificador", status: "Status", aprovado_em: "Aprovado em", tributacao: "Tributação do lote",
 };
 const statusNomes: Record<string, string> = { ...statusLote, homologacao: "Homologação", producao: "Produção" };
 export function formatarValor(campo: string, v: unknown): string {

@@ -2,6 +2,7 @@ import { descricaoDaColuna, montarDescricao } from "./descricao";
 import { campos, lerCompetencia, numeroBR, type Campo, type LayoutForm, type Prestador } from "./layouts";
 import { documento, moeda } from "./format";
 import { regimes } from "./clientes";
+import { nomeIbsCbs, nomePisCofins, nomeRetencao } from "./tributacao";
 export type PreviewField = { label: string; value: string; origem: "planilha" | "cadastro" | "calculado" | "falta" | "opcional"; detalhe: string };
 export function previaNota(form: LayoutForm, cliente: Prestador, exemplo: Record<string, string>, arquivo: string, municipio: string, referencia: { mes: number; ano: number }) {
   const fromSheet = (campo: Campo): PreviewField => {
@@ -33,5 +34,5 @@ export function previaNota(form: LayoutForm, cliente: Prestador, exemplo: Record
   }
   return { topo: [competencia, identificador], prestador: [cadastro("Razão social", cliente.razao_social), cadastro("CNPJ", documento(cliente.cnpj)), cadastro("Município", `${municipio} · ${cliente.uf}`)],
     tomador: [cpf, fromSheet("nome_tomador"), fromSheet("email_tomador"), endereco, cep, municipioTomador], servico: [cadastro("Código de tributação", cliente.codigo_tributacao_nacional), servicoCampo, descricao],
-    valores: [valor, tributos, cadastro("ISS", `${cliente.iss_retido ? "Retido" : "Não retido"} · ${regimes[cliente.regime as keyof typeof regimes] ?? cliente.regime}`)] };
+    valores: [valor, tributos, cadastro("ISS", `${cliente.iss_retido ? "Retido" : "Não retido"} · ${regimes[cliente.regime as keyof typeof regimes] ?? cliente.regime}`), cadastro("PIS/COFINS", nomePisCofins(cliente.piscofins_cst)), cadastro("Retenções", nomeRetencao(cliente.tp_ret_pis_cofins)), cadastro("IBS/CBS", nomeIbsCbs(cliente))] };
 }

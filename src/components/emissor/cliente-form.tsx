@@ -13,6 +13,7 @@ import { clienteSchema, defaults, exemploDescricao, formFromCliente, regimes, tr
 import { saveCliente, type getCliente } from "@/lib/emissor/clientes.functions";
 import { ClienteCertificado } from "./cliente-certificado";
 import { ClienteProducao } from "./cliente-producao";
+import { TributacaoCampos } from "./tributacao-campos";
 
 const ufs = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
 function maskCnpj(v: string) { return v.replace(/\D/g, "").slice(0, 14).replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2"); }
@@ -33,9 +34,9 @@ export function ClienteForm({ dados }: { dados?: Awaited<ReturnType<typeof getCl
   const navigate = useNavigate();
   const save = useServerFn(saveCliente);
   useEffect(() => { if (cliente) reset(initial({ cliente, certificado: null, teste: null })); }, [cliente, reset]);
-  const model = watch("descricao_modelo");
-  const rates = watch(["aliquota_federal", "aliquota_estadual", "aliquota_municipal"]);
-  const total = rates.reduce((sum, value) => sum + (Number(String(value).replace(",", ".")) || 0), 0);
+  const values = watch();
+  const model = values.descricao_modelo;
+  const total = [values.aliquota_federal, values.aliquota_estadual, values.aliquota_municipal].reduce((sum, value) => sum + (Number(String(value).replace(",", ".")) || 0), 0);
   async function refresh() {
     await Promise.all([qc.invalidateQueries({ queryKey: ["cliente", cliente?.id] }), qc.invalidateQueries({ queryKey: ["clientes"] }), qc.invalidateQueries({ queryKey: ["dashboard"] })]);
   }
@@ -90,7 +91,7 @@ export function ClienteForm({ dados }: { dados?: Awaited<ReturnType<typeof getCl
       </div></section>
       <section className="client-section" aria-labelledby="tributacao-heading"><div className="client-section-title"><ReceiptText/><h2 id="tributacao-heading">Tributação e descrição</h2></div><div className="client-grid">
         {select("regime", "Regime *", Object.entries(regimes))}{text("codigo_tributacao_nacional", "Código de tributação nacional", { required: true, max: 8, placeholder: "00.00.00", mask: maskCodigo })}{text("codigo_tributacao_municipal", "Código municipal", { max: 30 })}{text("codigo_nbs", "NBS", { max: 15, placeholder: "9 dígitos" })}{select("iss_retido", "ISS retido", [["false", "Não"], ["true", "Sim"]])}
-      </div><h3 className="client-subheading">Tributos aproximados · Lei 12.741/2012</h3><div className="client-grid rates-grid">{text("aliquota_federal", "Federal (%)", { max: 10, placeholder: "0,00" })}{text("aliquota_estadual", "Estadual (%)", { max: 10, placeholder: "0,00" })}{text("aliquota_municipal", "Municipal (%)", { max: 10, placeholder: "0,00" })}</div><p className="section-note rate-total">Total: {new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 4 }).format(total)}%</p>
+      </div><div className="tax-default-block"><h3 className="client-subheading">Padrão de tributação das notas</h3><p className="section-note">Vem preenchido em cada lote; pode ser alterado na hora de lançar.</p><TributacaoCampos prefix="cliente" disabled={busy} value={{ piscofins_cst: values.piscofins_cst, tp_ret_pis_cofins: values.tp_ret_pis_cofins, destacar_ibscbs: values.destacar_ibscbs, ibscbs_cst: values.ibscbs_cst, ibscbs_cclasstrib: values.ibscbs_cclasstrib, ibscbs_cindop: values.ibscbs_cindop ?? "" }} erros={{ piscofins_cst: errors.piscofins_cst?.message ?? "", tp_ret_pis_cofins: errors.tp_ret_pis_cofins?.message ?? "", destacar_ibscbs: "", ibscbs_cst: errors.ibscbs_cst?.message ?? "", ibscbs_cclasstrib: errors.ibscbs_cclasstrib?.message ?? "", ibscbs_cindop: errors.ibscbs_cindop?.message ?? "" }} onChange={next => { setValue("piscofins_cst", next.piscofins_cst, { shouldDirty: true }); setValue("tp_ret_pis_cofins", next.tp_ret_pis_cofins, { shouldDirty: true }); setValue("destacar_ibscbs", next.destacar_ibscbs, { shouldDirty: true }); setValue("ibscbs_cst", next.ibscbs_cst, { shouldDirty: true }); setValue("ibscbs_cclasstrib", next.ibscbs_cclasstrib, { shouldDirty: true }); setValue("ibscbs_cindop", next.ibscbs_cindop, { shouldDirty: true }); }}/></div><h3 className="client-subheading">Tributos aproximados · Lei 12.741/2012</h3><div className="client-grid rates-grid">{text("aliquota_federal", "Federal (%)", { max: 10, placeholder: "0,00" })}{text("aliquota_estadual", "Estadual (%)", { max: 10, placeholder: "0,00" })}{text("aliquota_municipal", "Municipal (%)", { max: 10, placeholder: "0,00" })}</div><p className="section-note rate-total">Total: {new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 4 }).format(total)}%</p>
         <div className="field"><label htmlFor="descricao_modelo">Modelo da descrição do serviço *</label><Textarea id="descricao_modelo" rows={4} maxLength={2000} {...register("descricao_modelo")} aria-invalid={Boolean(errors.descricao_modelo)} aria-describedby="descricao-help"/>{errors.descricao_modelo && <p className="field-error">{errors.descricao_modelo.message}</p>}<p id="descricao-help" className="section-note">{"Marcadores: {mes} {ano} {aluno} {servico} {valor_tributos} {aliquota}. O valor dos tributos é calculado nota a nota."}</p></div>
         <div className="description-example"><strong>Exemplo · serviço de R$ 1.000,00</strong><p>{exemploDescricao(model, total, new Date())}</p></div>
       </section>

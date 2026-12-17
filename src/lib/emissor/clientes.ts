@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Tables } from "@/integrations/supabase/types";
 import { montarDescricao } from "./descricao";
+import { refinarTributacao, tributacaoFields, tributacaoPadrao } from "./tributacao";
 
 export type Cliente = Tables<"clientes">;
 export type Certificado = Tables<"v_certificados">;
@@ -35,19 +36,20 @@ export const clienteSchema = z.object({
   codigo_tributacao_nacional: z.string().trim().regex(/^\d{2}\.\d{2}\.\d{2}$/, "Use o formato 00.00.00."),
   codigo_tributacao_municipal: optionalText(30),
   codigo_nbs: z.string().max(15).transform(v => v.replace(/\D/g, "")).refine(v => !v || /^\d{9}$/.test(v), "O NBS deve ter 9 dígitos.").transform(v => v || null),
-  iss_retido: z.boolean(), aliquota_federal: percent, aliquota_estadual: percent, aliquota_municipal: percent,
+  iss_retido: z.boolean(), ...tributacaoFields, aliquota_federal: percent, aliquota_estadual: percent, aliquota_municipal: percent,
   descricao_modelo: z.string().trim().min(1, "Informe o modelo da descrição.").max(2000),
   serie_dps: z.string().regex(/^\d{1,5}$/, "Informe uma série de 1 a 49999.").refine(v => Number(v) >= 1 && Number(v) <= 49999, "Informe uma série de 1 a 49999.").transform(v => String(Number(v))),
   proximo_numero_dps: z.string().regex(/^\d+$/, "Informe um número inteiro positivo.").transform(Number).pipe(z.number().int().min(1).max(2147483647)),
 }).superRefine((v, ctx) => {
   if (Math.round((v.aliquota_federal + v.aliquota_estadual + v.aliquota_municipal) * 10000) / 10000 > 100) ctx.addIssue({ code: "custom", path: ["aliquota_municipal"], message: "A soma dos tributos não pode ultrapassar 100%." });
+  refinarTributacao(v, ctx);
 }).transform(v => ({ ...v, aliquota_tributos_aproximada: Math.round((v.aliquota_federal + v.aliquota_estadual + v.aliquota_municipal) * 10000) / 10000 }));
 export type ClienteForm = z.input<typeof clienteSchema>;
 export type ClienteSalvo = z.output<typeof clienteSchema>;
 export const defaults: ClienteForm = {
   cnpj: "", razao_social: "", inscricao_municipal: "", cep: "", logradouro: "", numero: "", bairro: "", cod_municipio_ibge: "", uf: "", email: "", telefone: "",
   regime: "simples_nacional", codigo_tributacao_nacional: "", codigo_tributacao_municipal: "", codigo_nbs: "", iss_retido: false,
-  aliquota_federal: "0", aliquota_estadual: "0", aliquota_municipal: "0", descricao_modelo: "Serviço prestado em {mes}/{ano}{aluno} OBS: Lei 12741/2012 valor aproximado tributos R$ {valor_tributos} aliquota {aliquota}%", serie_dps: "900", proximo_numero_dps: "1",
+  ...tributacaoPadrao, aliquota_federal: "0", aliquota_estadual: "0", aliquota_municipal: "0", descricao_modelo: "Serviço prestado em {mes}/{ano}{aluno} OBS: Lei 12741/2012 valor aproximado tributos R$ {valor_tributos} aliquota {aliquota}%", serie_dps: "900", proximo_numero_dps: "1",
 };
 export function formFromCliente(c: Cliente): ClienteForm {
   return Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
@@ -55,8 +57,9 @@ export function formFromCliente(c: Cliente): ClienteForm {
     return [key, typeof fallback === "boolean" ? value === true : String(value ?? fallback)];
   })) as ClienteForm;
 }
-export function tributacaoAlterada(a: Pick<Cliente, "regime" | "codigo_tributacao_nacional" | "codigo_tributacao_municipal" | "codigo_nbs">, b: ClienteSalvo) {
-  return a.regime !== b.regime || a.codigo_tributacao_nacional.replace(/\D/g, "") !== b.codigo_tributacao_nacional.replace(/\D/g, "") || (a.codigo_tributacao_municipal ?? "") !== (b.codigo_tributacao_municipal ?? "") || (a.codigo_nbs ?? "").replace(/\D/g, "") !== (b.codigo_nbs ?? "");
+export function tributacaoAlterada(a: Pick<Cliente, "regime" | "codigo_tributacao_nacional" | "codigo_tributacao_municipal" | "codigo_nbs" | "piscofins_cst" | "tp_ret_pis_cofins" | "destacar_ibscbs" | "ibscbs_cst" | "ibscbs_cclasstrib" | "ibscbs_cindop">, b: ClienteSalvo) {
+  return a.regime !== b.regime || a.codigo_tributacao_nacional.replace(/\D/g, "") !== b.codigo_tributacao_nacional.replace(/\D/g, "") || (a.codigo_tributacao_municipal ?? "") !== (b.codigo_tributacao_municipal ?? "") || (a.codigo_nbs ?? "").replace(/\D/g, "") !== (b.codigo_nbs ?? "") ||
+    a.piscofins_cst !== b.piscofins_cst || a.tp_ret_pis_cofins !== b.tp_ret_pis_cofins || a.destacar_ibscbs !== b.destacar_ibscbs || a.ibscbs_cst !== b.ibscbs_cst || a.ibscbs_cclasstrib !== b.ibscbs_cclasstrib || (a.ibscbs_cindop ?? "") !== (b.ibscbs_cindop ?? "");
 }
 export function podeLiberar(cert: Certificado | null, teste: LoteTeste | null, conferidos: boolean) {
   return Boolean(cert?.ativo && cert.situacao && cert.situacao !== "vencido" && teste?.ambiente === "homologacao" && teste.status === "concluido" && teste.emitidas > 0 && conferidos);

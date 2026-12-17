@@ -167,6 +167,16 @@ tbody tr:hover { background: var(--muted); }
 .field-error { color: var(--danger-foreground); font-size: 12px; margin-top: 5px; line-height: 1.6; }
 .client-editor [aria-invalid="true"] { border-color: var(--danger-foreground); }
 .client-subheading { font-size: 14px; font-weight: 600; margin: 8px 0 16px; }
+.tax-default-block { border-top: 1px solid var(--border); margin: 24px 0; padding-top: 22px; }
+.tax-default-block > .section-note { margin: -8px 0 20px; }
+.tax-fields { margin-top: 18px; }
+.tax-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 4px 0 18px; }
+.tax-switch label { font-size: 13px; font-weight: 500; cursor: pointer; }
+.tax-ibscbs { border-left: 3px solid var(--border); padding-left: 18px; }
+.tax-ibscbs .section-note { margin-top: 0; }
+.lote-tax-summary { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; }
+.lote-tax-summary strong { font-size: 13px; }
+.lote-tax-summary p { color: var(--muted-foreground); font-size: 12px; line-height: 1.8; margin-top: 5px; overflow-wrap: anywhere; }
 .rate-total { margin-top: 0; margin-bottom: 20px; }
 .description-example { border-left: 3px solid var(--primary); background: var(--muted); padding: 14px 18px; font-size: 12px; line-height: 1.9; overflow-wrap: anywhere; }
 .description-example strong { font-weight: 600; }

@@ -25,7 +25,7 @@ export const getClientes = createServerFn({ method: "POST" }).middleware([requir
 export const getCliente = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.uuid() })).handler(async ({ context, data }) => {
   const db = context.supabase;
   const [cliente, certificado, teste] = await Promise.all([
-    db.from("clientes").select("id,cnpj,razao_social,inscricao_municipal,cep,logradouro,numero,bairro,cod_municipio_ibge,uf,email,telefone,regime,codigo_tributacao_nacional,codigo_tributacao_municipal,codigo_nbs,iss_retido,aliquota_federal,aliquota_estadual,aliquota_municipal,aliquota_tributos_aproximada,descricao_modelo,serie_dps,proximo_numero_dps,status_emissao,liberado_em,ativo,criado_em,atualizado_em,usar_leiaute_nt009").eq("id", data.id).single(),
+    db.from("clientes").select("id,cnpj,razao_social,inscricao_municipal,cep,logradouro,numero,bairro,cod_municipio_ibge,uf,email,telefone,regime,codigo_tributacao_nacional,codigo_tributacao_municipal,codigo_nbs,iss_retido,piscofins_cst,tp_ret_pis_cofins,destacar_ibscbs,ibscbs_cst,ibscbs_cclasstrib,ibscbs_cindop,aliquota_federal,aliquota_estadual,aliquota_municipal,aliquota_tributos_aproximada,descricao_modelo,serie_dps,proximo_numero_dps,status_emissao,liberado_em,ativo,criado_em,atualizado_em,usar_leiaute_nt009").eq("id", data.id).single(),
     db.from("v_certificados").select(certificadoColumns).eq("cliente_id", data.id).eq("ativo", true).order("criado_em", { ascending: false }).limit(1).maybeSingle(),
     db.from("lotes").select("id,ambiente,status,emitidas,concluido_em").eq("cliente_id", data.id).eq("ambiente", "homologacao").eq("status", "concluido").gt("emitidas", 0).order("concluido_em", { ascending: false, nullsFirst: false }).limit(1).maybeSingle(),
   ]);
@@ -39,7 +39,7 @@ export const saveCliente = createServerFn({ method: "POST" }).middleware([requir
     const db = context.supabase;
     let status: { status_emissao: string; liberado_em: string | null } | undefined;
     if (data.id) {
-      const current = await db.from("clientes").select("regime,codigo_tributacao_nacional,codigo_tributacao_municipal,codigo_nbs,status_emissao,atualizado_em").eq("id", data.id).single();
+      const current = await db.from("clientes").select("regime,codigo_tributacao_nacional,codigo_tributacao_municipal,codigo_nbs,piscofins_cst,tp_ret_pis_cofins,destacar_ibscbs,ibscbs_cst,ibscbs_cclasstrib,ibscbs_cindop,status_emissao,atualizado_em").eq("id", data.id).single();
       if (current.error || !current.data) throw new Error("Cliente não encontrado ou sem acesso.");
       if (!data.atualizado_em || current.data.atualizado_em !== data.atualizado_em) throw new Error("O cadastro mudou. Recarregue a página antes de salvar.");
       if (current.data.status_emissao === "producao" && tributacaoAlterada(current.data, data.form)) {

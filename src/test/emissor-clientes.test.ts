@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clienteSchema, defaults, cnpjValido, exemploDescricao, podeLiberar, situacaoCertificado, tributacaoAlterada, type Certificado, type LoteTeste } from "@/lib/emissor/clientes";
-const valid = { ...defaults, uf: "SP", cnpj: "11.222.333/0001-81", razao_social: "Empresa Teste", cod_municipio_ibge: "3550308", codigo_tributacao_nacional: "01.01.01" };
+const valid = { ...defaults, uf: "SP", cnpj: "11.222.333/0001-81", razao_social: "Empresa Teste", cod_municipio_ibge: "3550308", codigo_tributacao_nacional: "01.01.01", ibscbs_cindop: "030101" };
 const certificado: Certificado = { id: "cert", cliente_id: "cliente", ativo: true, cnpj_titular: "11222333000181", titular_nome: "Empresa", valido_de: "2026-01-01", valido_ate: "2027-01-01", dias_para_vencer: 31, situacao: "valido", criado_em: "2026-01-01", razao_social: "Empresa" };
 const teste: LoteTeste = { id: "lote", ambiente: "homologacao", status: "concluido", emitidas: 1, concluido_em: "2026-12-08T12:00:00Z" };
 describe("Cadastro de clientes", () => {
@@ -19,9 +19,10 @@ describe("Cadastro de clientes", () => {
   it("aceita série de 1 a 49999 e rejeita a faixa 70000–79999", () => { for (const serie_dps of ["1", "49999"]) expect(clienteSchema.safeParse({ ...valid, serie_dps }).success).toBe(true); for (const serie_dps of ["0", "50000", "70000", "79999"]) expect(clienteSchema.safeParse({ ...valid, serie_dps }).success).toBe(false); });
   it("exige próximo número da DPS inteiro positivo", () => { expect(clienteSchema.safeParse({ ...valid, proximo_numero_dps: "0" }).success).toBe(false); expect(clienteSchema.safeParse({ ...valid, proximo_numero_dps: "1.5" }).success).toBe(false); expect(clienteSchema.parse({ ...valid, proximo_numero_dps: "2" }).proximo_numero_dps).toBe(2); });
   it("monta exemplo com R$ 1.000 e o mês atual por extenso", () => expect(exemploDescricao("{mes}/{ano}{aluno} · {valor_tributos} · {aliquota}", 8, new Date(2026, 11, 8))).toBe("Dezembro/2026 - Aluno: NOME · 80,00 · 8 - Serviço: SERVIÇO"));
-  for (const [key, value] of [["regime", "normal"], ["codigo_tributacao_nacional", "02.02.02"], ["codigo_tributacao_municipal", "novo"], ["codigo_nbs", "123456789"]] as const) {
+  for (const [key, value] of [["regime", "normal"], ["codigo_tributacao_nacional", "02.02.02"], ["codigo_tributacao_municipal", "novo"], ["codigo_nbs", "123456789"], ["piscofins_cst", "01"], ["tp_ret_pis_cofins", "3"], ["destacar_ibscbs", false], ["ibscbs_cst", "200"], ["ibscbs_cindop", "100301"]] as const) {
     it(`detecta mudança de ${key} para retornar à homologação`, () => { const previous = clienteSchema.parse(valid); expect(tributacaoAlterada(previous, clienteSchema.parse({ ...valid, [key]: value }))).toBe(true); });
   }
+  it("detecta mudança de cClassTrib para retornar à homologação", () => { const previous = clienteSchema.parse(valid); expect(tributacaoAlterada(previous, clienteSchema.parse({ ...valid, ibscbs_cst: "200", ibscbs_cclasstrib: "000002" }))).toBe(true); });
   it("não retorna à homologação quando só muda endereço", () => { const previous = clienteSchema.parse(valid); expect(tributacaoAlterada(previous, clienteSchema.parse({ ...valid, logradouro: "Outro endereço" }))).toBe(false); });
 });
 describe("Certificados e liberação", () => {

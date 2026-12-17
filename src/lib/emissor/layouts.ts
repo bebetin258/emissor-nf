@@ -28,7 +28,7 @@ export const layoutSchema = z.object({
 });
 export type LayoutForm = z.infer<typeof layoutSchema>;
 export type Layout = Tables<"layouts">;
-export type Prestador = Pick<Tables<"clientes">, "id" | "razao_social" | "cnpj" | "cod_municipio_ibge" | "uf" | "codigo_tributacao_nacional" | "descricao_modelo" | "aliquota_tributos_aproximada" | "iss_retido" | "regime">;
+export type Prestador = Pick<Tables<"clientes">, "id" | "razao_social" | "cnpj" | "cod_municipio_ibge" | "uf" | "codigo_tributacao_nacional" | "descricao_modelo" | "aliquota_tributos_aproximada" | "iss_retido" | "regime" | "piscofins_cst" | "tp_ret_pis_cofins" | "destacar_ibscbs" | "ibscbs_cst" | "ibscbs_cclasstrib" | "ibscbs_cindop">;
 export function layoutInicial(cliente_id: string, saved?: Layout): LayoutForm {
   const regras = z.object({ colunas: z.array(z.string()).optional(), descricao_origem: z.enum(["modelo", "coluna"]).optional(), pendencia_se: z.object({ ativo: z.boolean(), coluna: z.string(), contem: z.string() }).optional() }).safeParse(saved?.regras);
   const mapping = z.record(z.string(), z.enum(Object.keys(campos) as [Campo, ...Campo[]])).safeParse(saved?.mapeamento);

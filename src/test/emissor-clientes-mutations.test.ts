@@ -28,8 +28,8 @@ function query(data: unknown, error: unknown = null) {
 }
 const id = "bc9bdf80-03a3-4be5-9d14-69e1d8e55566";
 const revision = "2026-12-08T12:00:00+00:00";
-const form = { ...defaults, uf: "SP", cnpj: "11222333000181", razao_social: "Empresa", cod_municipio_ibge: "3550308", codigo_tributacao_nacional: "01.01.01" };
-const current = { regime: "simples_nacional", codigo_tributacao_nacional: "01.01.01", codigo_tributacao_municipal: null, codigo_nbs: null, status_emissao: "producao", atualizado_em: revision };
+const form = { ...defaults, uf: "SP", cnpj: "11222333000181", razao_social: "Empresa", cod_municipio_ibge: "3550308", codigo_tributacao_nacional: "01.01.01", ibscbs_cindop: "030101" };
+const current = { regime: "simples_nacional", codigo_tributacao_nacional: "01.01.01", codigo_tributacao_municipal: null, codigo_nbs: null, piscofins_cst: "08", tp_ret_pis_cofins: "0", destacar_ibscbs: true, ibscbs_cst: "000", ibscbs_cclasstrib: "000001", ibscbs_cindop: "030101", status_emissao: "producao", atualizado_em: revision };
 beforeEach(() => vi.clearAllMocks());
 describe("Mutações de clientes no servidor", () => {
   it("cria cliente exclusivamente em homologação e sem data de liberação", async () => {

@@ -4,7 +4,7 @@ import { layoutSchema } from "./layouts";
 export const getLayouts = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const clientes = []; const layouts = [];
   for (let offset = 0; ; offset += 500) {
-    const result = await context.supabase.from("clientes").select("id,razao_social,cnpj,cod_municipio_ibge,uf,codigo_tributacao_nacional,descricao_modelo,aliquota_tributos_aproximada,iss_retido,regime").eq("ativo", true).order("razao_social").order("id").range(offset, offset + 499);
+    const result = await context.supabase.from("clientes").select("id,razao_social,cnpj,cod_municipio_ibge,uf,codigo_tributacao_nacional,descricao_modelo,aliquota_tributos_aproximada,iss_retido,regime,piscofins_cst,tp_ret_pis_cofins,destacar_ibscbs,ibscbs_cst,ibscbs_cclasstrib,ibscbs_cindop").eq("ativo", true).order("razao_social").order("id").range(offset, offset + 499);
     if (result.error) throw new Error("Não foi possível consultar os clientes ativos.");
     clientes.push(...(result.data ?? [])); if ((result.data?.length ?? 0) < 500) break;
   }
