@@ -113,19 +113,25 @@ export type Database = {
           codigo_tributacao_nacional: string
           criado_em: string
           descricao_modelo: string
+          destacar_ibscbs: boolean
           email: string | null
+          ibscbs_cclasstrib: string
+          ibscbs_cindop: string | null
+          ibscbs_cst: string
           id: string
           inscricao_municipal: string | null
           iss_retido: boolean
           liberado_em: string | null
           logradouro: string | null
           numero: string | null
+          piscofins_cst: string
           proximo_numero_dps: number
           razao_social: string
           regime: string
           serie_dps: string
           status_emissao: string
           telefone: string | null
+          tp_ret_pis_cofins: string
           uf: string
           usar_leiaute_nt009: boolean
         }
@@ -146,19 +152,25 @@ export type Database = {
           codigo_tributacao_nacional: string
           criado_em?: string
           descricao_modelo?: string
+          destacar_ibscbs?: boolean
           email?: string | null
+          ibscbs_cclasstrib?: string
+          ibscbs_cindop?: string | null
+          ibscbs_cst?: string
           id?: string
           inscricao_municipal?: string | null
           iss_retido?: boolean
           liberado_em?: string | null
           logradouro?: string | null
           numero?: string | null
+          piscofins_cst?: string
           proximo_numero_dps?: number
           razao_social: string
           regime?: string
           serie_dps?: string
           status_emissao?: string
           telefone?: string | null
+          tp_ret_pis_cofins?: string
           uf: string
           usar_leiaute_nt009?: boolean
         }
@@ -178,19 +190,25 @@ export type Database = {
           codigo_tributacao_nacional?: string
           criado_em?: string
           descricao_modelo?: string
+          destacar_ibscbs?: boolean
           email?: string | null
+          ibscbs_cclasstrib?: string
+          ibscbs_cindop?: string | null
+          ibscbs_cst?: string
           id?: string
           inscricao_municipal?: string | null
           iss_retido?: boolean
           liberado_em?: string | null
           logradouro?: string | null
           numero?: string | null
+          piscofins_cst?: string
           proximo_numero_dps?: number
           razao_social?: string
           regime?: string
           serie_dps?: string
           status_emissao?: string
           telefone?: string | null
+          tp_ret_pis_cofins?: string
           uf?: string
           usar_leiaute_nt009?: boolean
         }
