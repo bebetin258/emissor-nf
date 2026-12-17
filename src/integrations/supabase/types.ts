@@ -289,6 +289,7 @@ export type Database = {
           relatorio_path: string | null
           status: string
           total_linhas: number | null
+          tributacao: Json | null
           validas: number | null
           valor_total: number | null
           zip_path: string | null
@@ -314,6 +315,7 @@ export type Database = {
           relatorio_path?: string | null
           status?: string
           total_linhas?: number | null
+          tributacao?: Json | null
           validas?: number | null
           valor_total?: number | null
           zip_path?: string | null
@@ -338,6 +340,7 @@ export type Database = {
           relatorio_path?: string | null
           status?: string
           total_linhas?: number | null
+          tributacao?: Json | null
           validas?: number | null
           valor_total?: number | null
           zip_path?: string | null
