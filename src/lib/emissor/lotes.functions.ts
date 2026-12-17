@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { layoutInicial, layoutSchema } from "./layouts";
-import { ambienteLote, amostraAprovada, certificadoPodeEmitir, linhaSchema, podeAprovar, resumoLinhas, validarLinhas } from "./lotes";
+import { ambienteLote, amostraAprovada, certificadoPodeEmitir, erroNotasEnviadas, linhaSchema, podeAprovar, resumoLinhas, statusExclusaoLote, statusNotaEnviada, statusPermiteExcluirLote, validarLinhas } from "./lotes";
 type DB = SupabaseClient<Database>;
 const idSchema = z.object({ id: z.uuid() });
 const loteColumns = "id,cliente_id,arquivo_nome,arquivo_path,competencia,ambiente,amostra,status,total_linhas,validas,pendencias,emitidas,rejeitadas,valor_total,relatorio_path,planilha_resultado_path,zip_path,mensagem,aprovado_em,iniciado_em,concluido_em,criado_em" as const;
@@ -108,6 +108,27 @@ export const excluirPrevia = createServerFn({ method: "POST" }).middleware([requ
   const r = await context.supabase.from("lotes").delete().eq("id", lote.id).eq("status", lote.status).is("aprovado_em", null).select("id").single();
   if (r.error) throw new Error("O lote mudou ou não pôde ser excluído. Recarregue a página.");
   return { arquivo_path: lote.arquivo_path };
+});
+export const excluirLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(idSchema).handler(async ({ context, data }) => {
+  const db = context.supabase;
+  const found = await db.from("lotes").select("id,status,arquivo_path").eq("id", data.id).maybeSingle();
+  if (found.error) throw new Error("Não foi possível consultar o lote.");
+  if (!found.data) throw new Error("Lote não encontrado");
+  const lote = found.data;
+  const notas = await db.from("notas").select("id", { count: "exact", head: true }).eq("lote_id", lote.id).in("status", statusNotaEnviada);
+  if (notas.error || notas.count === null) throw new Error("Não foi possível verificar as notas do lote.");
+  if (notas.count > 0) throw new Error(erroNotasEnviadas);
+  if (!statusPermiteExcluirLote(lote.status)) throw new Error("Este lote não pode ser excluído na situação atual.");
+  const removed = await db.from("lotes").delete().eq("id", lote.id).in("status", statusExclusaoLote).select("id");
+  if (removed.error) throw new Error("Não foi possível excluir o lote. Tente novamente.");
+  if (!removed.data?.length) throw new Error("O lote mudou de situação (o serviço de emissão pode ter começado). Atualize a página.");
+  // Original spreadsheets can also belong to a sample-to-production batch.
+  // Never remove a file still referenced by another batch.
+  try {
+    const shared = await db.from("lotes").select("id", { count: "exact", head: true }).eq("arquivo_path", lote.arquivo_path);
+    if (!shared.error && shared.count === 0) await db.storage.from("planilhas").remove([lote.arquivo_path]);
+  } catch { /* The batch deletion succeeded; file cleanup is best effort. */ }
+  return { id: lote.id };
 });
 export const aprovarLote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(idSchema.extend({ confirmacao: z.string(), validas: z.number().int().nonnegative() })).handler(async ({ context, data }) => {
   const db = context.supabase; const lote = await loteById(db, data.id); const c = await config(db, lote.cliente_id);

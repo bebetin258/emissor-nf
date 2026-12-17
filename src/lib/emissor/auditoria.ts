@@ -37,6 +37,9 @@ export function inicioPeriodo(periodo: string, now: Date): string | null {
   if (periodo === "mes") return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
   return new Date(now.getTime() - 30 * 86400000).toISOString();
 }
+export function descricaoLote(e: { tabela: string; acao: string; descricao: string | null }): string | null {
+  return e.tabela === "lotes" && e.acao === "exclusao" ? `Lote excluído${e.descricao ? ` · ${e.descricao}` : ""}` : e.descricao;
+}
 /** Certificate deactivation reads as removal, or replacement when the client has a newer active certificate. */
 export function descricaoCertificado(e: { tabela: string; acao: string; quando: string; cliente_id: string | null; descricao: string | null }, alteracoes: unknown, ativos: { cliente_id: string; criado_em: string }[]): string | null {
   if (e.tabela !== "certificados" || e.acao !== "alteracao" || !alteracoes || typeof alteracoes !== "object") return e.descricao;

@@ -294,3 +294,6 @@ tbody tr:hover { background: var(--muted); }
 .certificate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .btn-danger-outline { border-color: var(--danger-foreground); color: var(--danger-foreground); }
 .btn-danger-outline:hover:not(:disabled) { background: var(--danger); color: var(--danger-foreground); }
+
+.lote-delete-icon { position: relative; z-index: 1; color: var(--muted-foreground); }
+.lote-delete-icon:hover:not(:disabled) { color: var(--danger-foreground); background: var(--danger); }

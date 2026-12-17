@@ -35,3 +35,9 @@
 - [x] Registro de alterações somente leitura com nomes amigáveis.
 - [x] Endereço do serviço de emissão configurado; todas as páginas bloqueadas sem login (verificado).
 - [ ] Verificar as duas telas com usuário autenticado — a conexão externa não permite gerar sessão de teste.
+
+## Exclusão de lotes
+- [x] Adicionar exclusão autenticada com verificação de notas e proteção contra mudança de status.
+- [x] Adicionar confirmação na lista e nos detalhes, mensagens e histórico.
+- [x] Testar regras, confirmação e erros; 110 testes passaram e lista/detalhes bloqueados sem login no navegador.
+- [ ] Verificar exclusão real com usuário autenticado — conexão externa não permite sessão de teste; depende do proprietário.

@@ -5,6 +5,13 @@ import { lerCompetencia, numeroBR, type LayoutForm } from "./layouts";
 export type Lote = Tables<"lotes">;
 export type Nota = Tables<"notas">;
 export type LoteCliente = Lote & { clientes: { razao_social: string } | null };
+export const statusExclusaoLote = ["validando", "aguardando_aprovacao", "na_fila", "erro"];
+export const statusNotaEnviada = ["emitida", "enviando", "incerta"];
+export const erroNotasEnviadas = "Este lote tem notas já enviadas à Sefin e não pode ser excluído. Notas emitidas só podem ser canceladas pelo portal nacional da NFS-e.";
+export function statusPermiteExcluirLote(status: string) { return statusExclusaoLote.includes(status); }
+export function mostrarExclusaoDetalhe(status: string, notas: Pick<Nota, "status" | "processado_em">[]) {
+  return statusPermiteExcluirLote(status) && (status !== "na_fila" || !notas.some(n => n.processado_em || ["emitida", "enviando", "incerta", "rejeitada"].includes(n.status)));
+}
 export const linhaSchema = z.object({ linha_planilha: z.number().int().positive(), celulas: z.record(z.string(), z.union([z.string(), z.number().finite(), z.boolean(), z.null()])) });
 export type LinhaPlanilha = z.infer<typeof linhaSchema>;
 export type LinhaValidada = {

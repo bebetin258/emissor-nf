@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { descricaoCertificado, inicioPeriodo, linhasAlteracao } from "./auditoria";
+import { descricaoCertificado, descricaoLote, inicioPeriodo, linhasAlteracao } from "./auditoria";
 import { termoBusca } from "./notas";
 async function pages<T>(read: (a: number, b: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const all: T[] = [];
@@ -50,5 +50,5 @@ export const getAuditoria = createServerFn({ method: "POST" }).middleware([requi
   const nomes = new Map(clientes.map(c => [c.id, c.razao_social]));
   const ativos = (r.data ?? []).some(e => e.tabela === "certificados") ? await pages((a, b) => db.from("v_certificados").select("cliente_id,criado_em").eq("ativo", true).order("id").range(a, b)) : [];
   const certAtivos = ativos.filter((c): c is { cliente_id: string; criado_em: string } => !!c.cliente_id && !!c.criado_em);
-  return { eventos: (r.data ?? []).map(({ alteracoes, ...e }) => ({ ...e, descricao: descricaoCertificado(e, alteracoes, certAtivos), linhas: linhasAlteracao(e.acao, alteracoes), cliente_nome: e.cliente_id ? nomes.get(e.cliente_id) ?? "—" : "—" })), total: r.count ?? 0, clientes };
+  return { eventos: (r.data ?? []).map(({ alteracoes, ...e }) => ({ ...e, descricao: descricaoLote({ ...e, descricao: descricaoCertificado(e, alteracoes, certAtivos) }), linhas: linhasAlteracao(e.acao, alteracoes), cliente_nome: e.cliente_id ? nomes.get(e.cliente_id) ?? "—" : "—" })), total: r.count ?? 0, clientes };
 });
