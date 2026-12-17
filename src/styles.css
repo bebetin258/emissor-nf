@@ -183,6 +183,7 @@ tbody tr:hover { background: var(--muted); }
 .tax-switch label { font-size: 13px; font-weight: 500; cursor: pointer; }
 .tax-ibscbs { border-left: 3px solid var(--border); padding-left: 18px; }
 .tax-ibscbs .section-note { margin-top: 0; }
+.cindop-custom { margin-top: 14px; }
 .lote-tax-summary { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; }
 .lote-tax-summary strong { font-size: 13px; }
 .lote-tax-summary p { color: var(--muted-foreground); font-size: 12px; line-height: 1.8; margin-top: 5px; overflow-wrap: anywhere; }

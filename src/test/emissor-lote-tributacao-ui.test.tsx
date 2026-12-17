@@ -45,8 +45,9 @@ describe("Tributação na tela do novo lote", () => {
     tela();
     expect(screen.getByRole("button", { name: "Tributação deste lote" })).toBeInTheDocument();
     expect(screen.getByLabelText("PIS/COFINS")).toHaveTextContent("08 – Sem incidência (Simples Nacional)");
-    expect(screen.getByLabelText("Código indicador da operação – cIndOp")).toHaveValue("030101");
+    expect(screen.getByLabelText("Onde o serviço é prestado")).toHaveTextContent("030101 - Atendimento presencial no endereço da empresa");
     expect(screen.getByLabelText("ISS retido")).toHaveTextContent("Não");
+    expect(screen.getByText(/IBS\/CBS integral \(030101 - presencial na empresa\)/)).toBeInTheDocument();
     expect(screen.queryByText("Alterada neste lote")).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("ISS retido"));
     fireEvent.click(screen.getByRole("option", { name: "Sim" }));

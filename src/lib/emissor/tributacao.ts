@@ -20,6 +20,21 @@ export const ibscbsOpcoes: [string, string][] = [
   ["200", "200 – Alíquota reduzida"],
   ["410", "410 – Imunidade e não incidência"],
 ];
+export const cindopOpcoes = [
+  { codigo: "030101", descricao: "Atendimento presencial no endereço da empresa (ex.: escola, academia, clínica, salão)", resumo: "presencial na empresa" },
+  { codigo: "030102", descricao: "Atendimento presencial no endereço do cliente (ex.: aula particular, atendimento em casa)", resumo: "presencial no cliente" },
+  { codigo: "100301", descricao: "Consultoria, assessoria e serviços em geral para clientes no Brasil", resumo: "consultoria no Brasil" },
+  { codigo: "100302", descricao: "Serviços para clientes fora do Brasil", resumo: "serviços fora do Brasil" },
+  { codigo: "050101", descricao: "Conserto ou manutenção de equipamento na empresa", resumo: "manutenção na empresa" },
+  { codigo: "050102", descricao: "Conserto ou manutenção de equipamento no local do cliente", resumo: "manutenção no local do cliente" },
+  { codigo: "020201", descricao: "Obras, reformas e serviços em imóveis", resumo: "obras e reformas" },
+  { codigo: "040101", descricao: "Organização de eventos, feiras e congressos", resumo: "eventos, feiras e congressos" },
+  { codigo: "060101", descricao: "Transporte de passageiros", resumo: "transporte de passageiros" },
+] as const;
+export function resumoCindOp(codigo: string) {
+  const nome = cindopOpcoes.find(opcao => opcao.codigo === codigo)?.resumo;
+  return nome ? `${codigo} - ${nome}` : codigo;
+}
 export const tributacaoPadrao = {
   piscofins_cst: "08", tp_ret_pis_cofins: "0", destacar_ibscbs: true,
   ibscbs_cst: "000", ibscbs_cclasstrib: "000001", ibscbs_cindop: "",
@@ -68,8 +83,9 @@ export function nomeIbsCbs(t: Pick<TributacaoResumoValores, "destacar_ibscbs" | 
   return `${classe}${t.ibscbs_cindop ? ` · cIndOp ${t.ibscbs_cindop}` : ""}`;
 }
 export function resumoTributacao(t: TributacaoResumoValores) {
-  const ibscbs = !t.destacar_ibscbs ? "IBS/CBS não destacados" : t.ibscbs_cst === "000" ? `IBS/CBS integral${t.ibscbs_cindop ? ` (${t.ibscbs_cindop})` : ""}` :
-    t.ibscbs_cst === "200" ? `IBS/CBS alíquota reduzida${t.ibscbs_cindop ? ` (${t.ibscbs_cindop})` : ""}` : "IBS/CBS imunidade e não incidência";
+  const cindop = t.ibscbs_cindop ? ` (${resumoCindOp(t.ibscbs_cindop)})` : "";
+  const ibscbs = !t.destacar_ibscbs ? "IBS/CBS não destacados" : t.ibscbs_cst === "000" ? `IBS/CBS integral${cindop}` :
+    t.ibscbs_cst === "200" ? `IBS/CBS alíquota reduzida${cindop}` : `IBS/CBS imunidade e não incidência${cindop}`;
   return [`PIS/COFINS ${pisResumo[t.piscofins_cst] ?? t.piscofins_cst}`, retResumo[t.tp_ret_pis_cofins] ?? t.tp_ret_pis_cofins, ibscbs,
     ...(t.iss_retido === undefined ? [] : [`ISS ${t.iss_retido ? "retido" : "não retido"}`])].join(" · ");
 }

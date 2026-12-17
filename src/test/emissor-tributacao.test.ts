@@ -27,8 +27,12 @@ describe("Padrão de tributação", () => {
   });
 });
 describe("Tributação do lote", () => {
-  it("monta o resumo solicitado com ISS não retido", () => {
-    expect(resumoTributacao({ ...padrao, iss_retido: false })).toBe("PIS/COFINS sem incidência · não retidos · IBS/CBS integral (030101) · ISS não retido");
+  it("monta o resumo com o código e o nome curto do local de prestação", () => {
+    expect(resumoTributacao({ ...padrao, iss_retido: false })).toBe("PIS/COFINS sem incidência · não retidos · IBS/CBS integral (030101 - presencial na empresa) · ISS não retido");
+  });
+  it("mostra também códigos personalizados e o local na imunidade", () => {
+    expect(resumoTributacao({ ...padrao, ibscbs_cindop: "999999" })).toContain("IBS/CBS integral (999999)");
+    expect(resumoTributacao({ ...padrao, ibscbs_cst: "410", ibscbs_cclasstrib: "410001", ibscbs_cindop: "100302" })).toContain("IBS/CBS imunidade e não incidência (100302 - serviços fora do Brasil)");
   });
   it("herda todos os campos do cadastro e mantém cIndOp editável", () => {
     expect(tributacaoDeCliente({ ...padrao, iss_retido: true })).toEqual({ ...padrao, iss_retido: true });
